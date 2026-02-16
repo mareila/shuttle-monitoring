@@ -94,208 +94,229 @@ if (isset($_SESSION['message'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* Apply font to EVERYTHING */
-
+        /* --- ENHANCED INTERACTIVE THEME --- */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #EBE5CE;
             margin: 0;
             padding: 0;
             color: #2F4F2F;
-
         }
 
         .main-content {
             margin-left: 280px;
-            /* Width of sidebar */
             padding: 50px 60px;
             min-height: 100vh;
             box-sizing: border-box;
         }
 
         h1 {
-            font-weight: 800;
+            
             color: #2F4F2F;
-            /* Forest Green */
             font-size: 3rem;
             margin: 0;
             margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
         }
 
         .manage-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
         }
 
         .card {
             background: #FFFFFF;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(47, 79, 47, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(200, 170, 110, 0.2);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Card headers use the same font stack */
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(47, 79, 47, 0.15);
+            border-color: #C8AA6E;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: #C8AA6E;
+            transition: height 0.3s ease;
+        }
+
+        .card:hover::before { height: 8px; }
+
         .card h3 {
-            font-size: 1.5rem;
-            margin: 0 0 20px 0;
-            border-bottom: 1px solid #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.6rem;
+            margin: 0 0 25px 0;
+            border-bottom: 2px solid #f8f2da;
             padding-bottom: 15px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-weight: 600;
+            gap: 12px;
+            color: #1a2d28;
         }
 
-        input,
-        select {
+        input, select {
             width: 100%;
-            padding: 12px 15px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 2px solid #eee;
             box-sizing: border-box;
             font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
         }
 
-        input:focus {
+        input:focus, select:focus {
             outline: none;
-            border-color: #2F4F2F;
-            box-shadow: 0 0 0 2px rgba(47, 79, 47, 0.2);
+            border-color: #C8AA6E;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1);
+            transform: scale(1.01);
         }
 
         button {
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             background-color: #2F4F2F;
             color: #FFFFFF;
             border: none;
-            border-radius: 6px;
+            border-radius: 10px;
             font-size: 1rem;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            transition: background-color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(47, 79, 47, 0.2);
         }
 
         button:hover {
             background-color: #1a2d28;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(47, 79, 47, 0.3);
         }
 
         .view-btn {
-            background-color: #f0f0f0;
-            color: #333;
-            font-weight: bold;
-            margin-bottom: 10px;
+            background-color: #fcfcfc;
+            color: #2F4F2F;
+            border: 2px solid #eee;
+            margin-bottom: 15px;
+            box-shadow: none;
         }
 
         .view-btn:hover {
-            background-color: #e0e0e0;
+            background-color: #f8f2da;
+            border-color: #C8AA6E;
+            color: #1a2d28;
         }
 
-        /* --- MODAL STYLES --- */
         .modal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(26, 45, 40, 0.6);
+            backdrop-filter: blur(8px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 1000;
         }
 
-        .modal.active {
-            display: flex;
-        }
+        .modal.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .modal-content {
             background-color: #fff;
-            padding: 30px;
-            border-radius: 12px;
+            padding: 40px;
+            border-radius: 20px;
             width: 90%;
-            max-width: 500px;
-            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            max-width: 550px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
             position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 1px solid #eee;
+            align-items: center;
+            border-bottom: 2px solid #f8f2da;
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
 
-        .modal-header h2 {
-            margin: 0;
-            color: #2F4F2F;
-            font-size: 1.8rem;
-            font-weight: bold;
-        }
+        .modal-header h2 { margin: 0; color: #2F4F2F; font-family: 'Playfair Display', serif; font-size: 1.8rem; }
 
         .close-modal-btn {
-            background: none;
+            background: #f8f2da;
             border: none;
-            font-size: 2rem;
-            color: #888;
+            font-size: 1.2rem;
+            color: #C8AA6E;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            line-height: 0.8;
-            padding: 5px;
-            margin-top: -5px;
-            transition: color 0.3s;
+            transition: all 0.3s ease;
         }
 
-        .resource-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            max-height: 40vh;
-            overflow-y: auto;
-        }
+        .close-modal-btn:hover { background: #C8AA6E; color: #fff; transform: rotate(90deg); }
 
         .resource-list li {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 5px;
+            padding: 15px 10px;
             border-bottom: 1px solid #f0f0f0;
         }
 
+        .delete-btn { color: #e74c3c; padding: 8px; transition: all 0.2s; cursor: pointer; }
+        .delete-btn:hover { transform: scale(1.2); }
+
+        /* Confirmation Button specific */
+        #confirm-delete-link {
+            background-color: #e74c3c;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-weight: bold;
+            flex: 1;
+            height: 50px;
+            transition: 0.3s;
+        }
+        #confirm-delete-link:hover { background-color: #c0392b; transform: translateY(-2px); }
+
         .toast-modal {
-            position: fixed;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 16px 30px;
-            border-radius: 50px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            font-size: 1rem;
-            font-weight: 600;
-            z-index: 9999;
-            opacity: 1;
-            transition: all 0.5s ease-in-out;
+            position: fixed; top: 40px; left: 50%; transform: translateX(-50%);
+            padding: 18px 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            font-size: 1.1rem; font-weight: 700; z-index: 9999; border-left: 8px solid;
+            animation: toastIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .toast-modal.success {
-            background-color: #d9eae5;
-            color: #2F4F2F;
-            border: 1px solid #b2c9c4;
-        }
-
-        .toast-modal.error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .toast-modal.fade-out {
-            opacity: 0;
-            visibility: hidden;
-            transform: translateX(-50%) translateY(-20px);
-        }
+        @keyframes toastIn { from { top: -100px; opacity: 0; } to { top: 40px; opacity: 1; } }
+        .toast-modal.success { background-color: #fff; color: #2F4F2F; border-left-color: #2ecc71; }
+        .toast-modal.error { background-color: #fff; color: #c0392b; border-left-color: #e74c3c; }
     </style>
 </head>
 
@@ -334,7 +355,7 @@ if (isset($_SESSION['message'])) {
         </div>
     </div>
 
-    <!-- MODALS -->
+    <!-- VIEW MODALS -->
     <div class="modal" id="drivers-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -344,7 +365,7 @@ if (isset($_SESSION['message'])) {
             <ul class="resource-list">
                 <?php $drivers->data_seek(0);
                 while ($row = $drivers->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="manage.php?delete_driver=<?php echo $row['id']; ?>" class="delete-btn" onclick="return confirm('Are you sure?')"><i class="fa-solid fa-trash"></i></a></li>
+                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_driver=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
                 <?php endwhile; ?>
             </ul>
         </div>
@@ -359,7 +380,7 @@ if (isset($_SESSION['message'])) {
             <ul class="resource-list">
                 <?php $vehicles->data_seek(0);
                 while ($row = $vehicles->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['plate_number']); ?></span><a href="manage.php?delete_vehicle=<?php echo $row['id']; ?>" class="delete-btn" onclick="return confirm('Are you sure?')"><i class="fa-solid fa-trash"></i></a></li>
+                    <li><span><?php echo htmlspecialchars($row['plate_number']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_vehicle=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
                 <?php endwhile; ?>
             </ul>
         </div>
@@ -374,9 +395,29 @@ if (isset($_SESSION['message'])) {
             <ul class="resource-list">
                 <?php $guards->data_seek(0);
                 while ($row = $guards->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="manage.php?delete_guard=<?php echo $row['id']; ?>" class="delete-btn" onclick="return confirm('Are you sure?')"><i class="fa-solid fa-trash"></i></a></li>
+                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
                 <?php endwhile; ?>
             </ul>
+        </div>
+    </div>
+
+    <!-- CUSTOM SYSTEM DELETE CONFIRMATION MODAL -->
+    <div class="modal" id="delete-confirm-modal">
+        <div class="modal-content" style="max-width: 450px; text-align: center; border-top: 6px solid #e74c3c;">
+            <div style="font-size: 3.5rem; color: #e74c3c; margin-bottom: 15px;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h2 style="font-family: 'Playfair Display', serif; color: #1a2d28; margin-bottom: 10px;">Are you sure?</h2>
+            <p style="color: #666; margin-bottom: 25px;">This action is permanent and cannot be undone.</p>
+            
+            <div style="display: flex; gap: 15px;">
+                <button type="button" id="cancel-delete-btn" style="flex: 1; background: #f0f0f0; color: #333; height: 50px;">
+                    CANCEL
+                </button>
+                <a id="confirm-delete-link" href="#">
+                    DELETE
+                </a>
+            </div>
         </div>
     </div>
 
@@ -385,6 +426,7 @@ if (isset($_SESSION['message'])) {
             document.getElementById('sig_input').style.display = (this.value === 'guard') ? 'block' : 'none';
         });
 
+        // Modal Logic
         const openModalButtons = document.querySelectorAll('[data-modal-target]');
         const closeModalButtons = document.querySelectorAll('.close-modal-btn');
 
@@ -398,6 +440,19 @@ if (isset($_SESSION['message'])) {
             button.addEventListener('click', () => {
                 button.closest('.modal').classList.remove('active');
             });
+        });
+
+        // --- CUSTOM DELETE LOGIC ---
+        function showDeletePrompt(event, url) {
+            event.preventDefault();
+            const deleteModal = document.getElementById('delete-confirm-modal');
+            const confirmLink = document.getElementById('confirm-delete-link');
+            confirmLink.href = url;
+            deleteModal.classList.add('active');
+        }
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+            document.getElementById('delete-confirm-modal').classList.remove('active');
         });
 
         window.onclick = function(event) {

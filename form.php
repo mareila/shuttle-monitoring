@@ -5,6 +5,8 @@ include 'includes/header.php';
 // Get trip type from URL
 $type = isset($_GET['type']) ? $_GET['type'] : 'Incoming';
 
+$submission_success = false; // Flag for showing the modal
+
 // Handle Form Submission
 if(isset($_POST['submit_trip'])) {
     $date = $_POST['trip_date'];
@@ -21,216 +23,127 @@ if(isset($_POST['submit_trip'])) {
             VALUES ('$type', '$date', '$driver', '$plate', '$t_from', '$t_to', '$gw_pax', '$fw_pax', '$arr_time', '$guard')";
     
     if($conn->query($sql) === TRUE) {
-        echo "<script>alert('Trip logged successfully!'); window.location.href='index.php';</script>";
+        $submission_success = true; // Set flag to true to trigger the modal below
     } else {
         echo "Error: " . $sql . "<br>" . $conn->error;
     }
 }
 ?>
 
-<!-- Load FontAwesome -->
+<!-- Load FontAwesome & Google Fonts -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- Load Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Segoe+UI:wght@400;600&display=swap" rel="stylesheet">
 
 <style>
-    /* --- John Hay Theme Overrides --- */
+    /* --- PREVIOUS STYLES PRESERVED --- */
     body {
-        background: linear-gradient(135deg, #1e3932 0%, #142823 100%);
+        background: linear-gradient(rgba(26, 57, 50, 0.85), rgba(20, 40, 35, 0.85)), 
+                    url('assets/css/bg.jpg'); 
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
+        margin: 0;
     }
 
-    /* Navbar blending */
-    nav {
-        background: rgba(255, 255, 255, 0.05) !important;
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-        box-shadow: none !important;
-    }
-    nav .logo { color: #fff; text-transform: uppercase; letter-spacing: 1px; }
-    nav a { color: #ddd !important; transition: 0.3s; }
-    nav a:hover { color: #C5A059 !important; }
+    nav { background: rgba(255, 255, 255, 0.05) !important; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.1); }
 
-    /* Centering Wrapper */
-    .form-wrapper {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center; /* Center vertically */
-        padding: 40px 20px;
-    }
+    .form-wrapper { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
 
-    /* Main Card Design */
     .form-card {
-        background: white;
+        background: rgba(255, 255, 255, 0.98);
         width: 100%;
-        max-width: 800px; /* Slightly wider for the form grid */
-        border-radius: 12px;
-        padding: 40px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        border-top: 6px solid #C5A059; /* Gold Accent */
+        max-width: 850px;
+        border-radius: 20px;
+        padding: 45px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        border-top: 8px solid #C5A059;
         position: relative;
     }
 
-    /* Header Styling */
-    .form-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 15px;
-    }
+    .form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; }
+    .form-header h2 { font-family: 'Playfair Display', serif; color: #1e3932; margin: 0; font-size: 2.2rem; }
 
-    .form-header h2 {
-        font-family: 'Playfair Display', serif;
-        color: #1e3932;
-        margin: 0;
-        font-size: 2rem;
-    }
+    .back-btn { text-decoration: none; color: #1e3932; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: 0.3s; padding: 8px 15px; border-radius: 50px; background: #f4f1e9; }
+    .back-btn:hover { background: #C5A059; color: white; }
 
-    .back-btn {
-        text-decoration: none;
-        color: #666;
-        font-size: 0.9rem;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        transition: 0.3s;
-    }
-    .back-btn:hover { color: #C5A059; }
+    .section-label { grid-column: span 2; font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #C5A059; margin-top: 10px; border-left: 4px solid #1e3932; padding-left: 10px; margin-bottom: 5px; }
 
-    /* Form Grid Layout */
-    .form-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr; /* Two columns */
-        gap: 20px;
-    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+    .full-width { grid-column: span 2; }
 
-    .full-width {
-        grid-column: span 2;
-    }
+    label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #555; margin-bottom: 8px; display: block; font-weight: 700; }
 
-    label {
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #555;
-        margin-bottom: 8px;
-        display: block;
-        font-weight: 600;
-    }
+    input, select { width: 100%; padding: 14px; border: 2px solid #eee; border-radius: 10px; font-size: 1rem; background: #fafafa; transition: all 0.3s ease; box-sizing: border-box; }
+    input:focus, select:focus { border-color: #C5A059; background: #fff; outline: none; box-shadow: 0 0 10px rgba(197, 160, 89, 0.2); }
 
-    /* Input Styling */
-    input, select {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        font-size: 1rem;
-        background: #f9f9f9;
-        transition: 0.3s;
-        box-sizing: border-box; /* Fix padding width issues */
-    }
+    #realTimeClock { background: #1e3932; color: #C5A059; font-family: 'Courier New', Courier, monospace; letter-spacing: 3px; text-align: center; font-size: 1.4rem; border: none; }
 
-    input:focus, select:focus {
-        border-color: #1e3932;
-        background: #fff;
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(30, 57, 50, 0.1);
-    }
-
-    /* Real Time Clock Style */
-    #realTimeClock {
-        background: #2c3e50;
-        color: #00ff9d; /* Digital Green */
-        font-family: 'Courier New', monospace;
-        letter-spacing: 2px;
-        text-align: center;
-        border: none;
-        font-weight: bold;
-    }
-
-    /* Submit Button */
     .submit-btn {
-    background: #1e3932;
-    color: #C5A059; /* Gold Text */
-    font-weight: bold;
-    padding: 15px 40px; /* Added 40px padding to the sides */
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    
-    /* --- KEY CHANGES FOR CENTERING --- */
-    width: 200px;          /* Set a specific width */
-    display: block;        /* Necessary for auto-margins to work */
-    margin: 30px auto 0;   /* 30px space on top, 'auto' centers it horizontally */
-    /* -------------------------------- */
+        background: #1e3932; color: #C5A059; font-weight: bold; padding: 18px 60px; border: none; border-radius: 50px; cursor: pointer;
+        width: auto; min-width: 250px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px;
+        display: block; margin: 30px auto 0; transition: 0.3s;
+    }
+    .submit-btn:hover { background: #142823; transform: scale(1.05); color: white; }
 
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: 0.3s;
-}
+    .signature-container { text-align: center; padding: 15px; background: #f9f9f9; border-radius: 12px; border: 2px dashed #ddd; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #sig-preview { max-height: 80px; display: none; }
 
-    .submit-btn:hover {
-        background: #142823;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    /* --- SUCCESS MODAL STYLES --- */
+    .success-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+        display: none; justify-content: center; align-items: center;
+        z-index: 9999;
     }
 
-    /* Signature Preview */
-    #sig-preview {
-        display: none;
-        margin-top: 10px;
-        height: 60px;
-        border: 1px dashed #ccc;
-        padding: 5px;
-        border-radius: 4px;
-        background: #fff;
+    .success-card {
+        background: white; padding: 50px; border-radius: 20px; text-align: center;
+        max-width: 450px; width: 90%; border-top: 8px solid #2ecc71;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 600px) {
-        .form-grid { grid-template-columns: 1fr; }
-        .full-width { grid-column: span 1; }
-        .form-card { padding: 20px; }
-    }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-    /* Footer Override */
-    footer {
-        background: transparent !important;
-        color: rgba(255,255,255,0.4) !important;
-        border-top: none !important;
-    }
+    .success-icon { font-size: 5rem; color: #2ecc71; margin-bottom: 20px; }
+    .success-card h2 { font-family: 'Playfair Display', serif; color: #1e3932; font-size: 2rem; margin-bottom: 10px; }
+    .success-card p { color: #666; font-size: 1.1rem; line-height: 1.5; }
+
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .full-width, .section-label { grid-column: span 1; } }
 </style>
+
+<!-- SUCCESS MODAL STRUCTURE -->
+<div class="success-overlay" id="successModal" <?php if($submission_success) echo 'style="display: flex;"'; ?>>
+    <div class="success-card">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2>Trip Confirmed!</h2>
+        <p>The shuttle trip has been successfully logged. Passengers are now notified.</p>
+        <div style="margin-top: 25px; color: #999; font-size: 0.8rem;">
+            Redirecting to Home in <span id="timer">3</span> seconds...
+        </div>
+    </div>
+</div>
 
 <div class="form-wrapper">
     <div class="form-card">
-        
-        <!-- Header with Back Button -->
         <div class="form-header">
-            <h2><?php echo $type; ?> Log</h2>
-            <a href="index.php" class="back-btn">
-                <i class="fa-solid fa-arrow-left"></i> Back to Menu
-            </a>
+            <h2><?php echo $type; ?> Trip Log</h2>
+            <a href="index.php" class="back-btn"><i class="fa-solid fa-arrow-left"></i> RETURN</a>
         </div>
 
         <form method="POST" action="">
             <div class="form-grid">
-                
-                <!-- Date -->
+                <div class="section-label">General Information</div>
                 <div class="full-width">
-                    <label><i class="fa-regular fa-calendar"></i> Date</label>
-                    <input type="date" name="trip_date" required>
+                    <label>Date of Trip</label>
+                    <input type="date" name="trip_date" required value="<?php echo date('Y-m-d'); ?>">
                 </div>
 
-                <!-- Driver & Plate (Side by Side) -->
                 <div>
-                    <label><i class="fa-solid fa-user-tie"></i> Driver's Name</label>
+                    <label>Assigned Driver</label>
                     <select name="driver_id" required>
                         <option value="">-- Select Driver --</option>
                         <?php 
@@ -240,7 +153,7 @@ if(isset($_POST['submit_trip'])) {
                     </select>
                 </div>
                 <div>
-                    <label><i class="fa-solid fa-van-shuttle"></i> Plate Number</label>
+                    <label>Plate Number</label>
                     <select name="vehicle_id" required>
                         <option value="">-- Select Plate --</option>
                         <?php 
@@ -250,37 +163,19 @@ if(isset($_POST['submit_trip'])) {
                     </select>
                 </div>
 
-                <!-- Time Range -->
-                <div>
-                    <label>Time From</label>
-                    <input type="time" name="time_from" required>
-                </div>
-                <div>
-                    <label>Time To</label>
-                    <input type="time" name="time_to" required>
-                </div>
+                <div class="section-label">Trip Details & Passengers</div>
+                <div><label>Departure (From)</label><input type="time" name="time_from" required></div>
+                <div><label>Expected Arrival (To)</label><input type="time" name="time_to" required></div>
+                <div><label>Garden Wing (Pax)</label><input type="number" name="gw_pax" min="0" value="0"></div>
+                <div><label>Forest Wing (Pax)</label><input type="number" name="fw_pax" min="0" value="0"></div>
 
-                <!-- Passengers (Side by Side) -->
-                <div>
-                    <label>Garden Wing (Pax)</label>
-                    <input type="number" name="gw_pax" min="0" value="0">
-                </div>
-                <div>
-                    <label>Forest Wing (Pax)</label>
-                    <input type="number" name="fw_pax" min="0" value="0">
-                </div>
+                <div class="section-label">Official Record</div>
+                <div class="full-width"><label>Current Time of Arrival</label><input type="text" id="realTimeClock" name="arrival_time" readonly></div>
 
-                <!-- Arrival Time (Full Width) -->
                 <div class="full-width">
-                    <label><i class="fa-regular fa-clock"></i> Time of Arrival (Real Time)</label>
-                    <input type="text" id="realTimeClock" name="arrival_time" readonly>
-                </div>
-
-                <!-- Guard & Signature -->
-                <div class="full-width">
-                    <label><i class="fa-solid fa-user-shield"></i> Guard on Duty</label>
+                    <label>Guard on Duty</label>
                     <select name="guard_id" id="guardSelect" required onchange="showSignature(this)">
-                        <option value="" data-sig="">-- Select Guard --</option>
+                        <option value="" data-sig="">-- Select Guard Name --</option>
                         <?php 
                         $res = $conn->query("SELECT * FROM guards");
                         while($row = $res->fetch_assoc()) { 
@@ -288,17 +183,16 @@ if(isset($_POST['submit_trip'])) {
                         }
                         ?>
                     </select>
-                    <!-- Signature Preview -->
-                    <img id="sig-preview" src="" alt="Signature">
+                    <div class="signature-container" style="margin-top: 15px;">
+                        <label>Guard's Signature</label>
+                        <img id="sig-preview" src="" alt="Signature Preview">
+                        <small id="sig-placeholder" style="color: #999;">Select a guard to view signature</small>
+                    </div>
                 </div>
 
-                <!-- Submit Button -->
                 <div class="full-width">
-                    <button type="submit" name="submit_trip" class="submit-btn">
-                        Submit 
-                    </button>
+                    <button type="submit" name="submit_trip" class="submit-btn">Submit</button>
                 </div>
-
             </div>
         </form>
     </div>
@@ -308,25 +202,40 @@ if(isset($_POST['submit_trip'])) {
     // Real Time Clock
     function updateClock() {
         var now = new Date();
-        var timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('realTimeClock').value = timeString;
+        document.getElementById('realTimeClock').value = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Show Signature Logic
+    // Signature Preview
     function showSignature(select) {
         var option = select.options[select.selectedIndex];
         var sigFile = option.getAttribute('data-sig');
         var img = document.getElementById('sig-preview');
-        
+        var placeholder = document.getElementById('sig-placeholder');
         if (sigFile && sigFile !== "") {
             img.src = "assets/signatures/" + sigFile; 
             img.style.display = "block";
+            placeholder.style.display = "none";
         } else {
             img.style.display = "none";
+            placeholder.style.display = "block";
         }
     }
+
+    // Auto-Redirect Logic if success flag is true
+    <?php if($submission_success): ?>
+        let count = 3;
+        const timerSpan = document.getElementById('timer');
+        const interval = setInterval(() => {
+            count--;
+            timerSpan.textContent = count;
+            if(count <= 0) {
+                clearInterval(interval);
+                window.location.href = 'index.php';
+            }
+        }, 1000);
+    <?php endif; ?>
 </script>
 
 <?php include 'includes/footer.php'; ?>

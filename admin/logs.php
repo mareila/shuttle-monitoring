@@ -15,21 +15,19 @@ include '../db.php';
         /* --- THEME MATCHING DASHBOARD --- */
         body {
             background-color: #EBE5CE; /* Light Beige Background */
-           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             padding: 0;
             color: #2F4F2F; /* Forest Green Text */
         }
 
-        /* Layout Adjustment for Sidebar */
         .main-content {
-            margin-left: 280px; /* Width of sidebar */
+            margin-left: 280px; 
             padding: 50px 60px;
             min-height: 100vh;
             box-sizing: border-box;
         }
 
-        /* Header Style */
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -39,22 +37,42 @@ include '../db.php';
 
         h1 {
             font-weight: 800;
-            color: #2F4F2F; /* Forest Green */
-            font-size: 3rem;
+            color: #2F4F2F; 
+            font-size: 2.5rem;
             margin: 0;
-            margin-bottom: 10px;
         }
 
-        /* Table Card Container */
+        /* --- PRINT BUTTON STYLE --- */
+        .print-btn {
+            background-color: #2F4F2F;
+            color: white; /* Gold Text */
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .print-btn:hover {
+            background-color: #1a2d28;
+            transform: translateY(-2px);
+        }
+
         .table-card {
             background: #FFFFFF;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            overflow: hidden; /* Clips the table corners */
+            overflow: hidden;
             padding: 0;
         }
 
-        /* Table Design */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -62,14 +80,12 @@ include '../db.php';
         }
 
         thead {
-            background-color: #2F4F2F; /* Forest Green Header */
+            background-color: #2F4F2F;
             color: #FFFFFF;
         }
 
         th {
             padding: 18px 20px;
-            font-family: 'Lato', sans-serif;
-            font-weight: 700;
             text-transform: uppercase;
             font-size: 0.85rem;
             letter-spacing: 1px;
@@ -82,19 +98,10 @@ include '../db.php';
             font-size: 0.95rem;
         }
 
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:hover {
-            background-color: #f9f9f9;
-        }
-
-        /* Badge Styles for Trip Type */
         .badge {
-            padding: 5px 10px;
+            padding: 5px 12px;
             border-radius: 20px;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: bold;
             text-transform: uppercase;
         }
@@ -103,10 +110,58 @@ include '../db.php';
         .badge-out { background: #ffebee; color: #c62828; }
         .badge-special { background: #fff8e1; color: #f57f17; }
 
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .main-content { margin-left: 0; padding: 20px; }
-            table { display: block; overflow-x: auto; }
+        /* --- PRINT REPORT HEADER (Hidden on Screen) --- */
+        .print-only-header {
+            display: none;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #2F4F2F;
+            padding-bottom: 20px;
+        }
+
+        /* --- THE PRINT LOGIC --- */
+        @media print {
+            /* Hide UI elements */
+            .sidebar-container, .print-btn, nav, .sidebar-footer {
+                display: none !important;
+            }
+
+            /* Expand content to full page width */
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            body {
+                background-color: #fff !important;
+            }
+
+            .table-card {
+                box-shadow: none !important;
+                border: 1px solid #ccc;
+            }
+
+            /* Show Print Header */
+            .print-only-header {
+                display: block !important;
+            }
+
+            /* Ensure colors print correctly */
+            thead {
+                background-color: #2F4F2F !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            th {
+                color: white !important;
+            }
+
+            .badge {
+                border: 1px solid #ccc;
+                color: #000 !important;
+                background: none !important;
+            }
         }
     </style>
 </head>
@@ -116,9 +171,20 @@ include '../db.php';
 
 <div class="main-content">
     
+    <!-- This section only appears when printing -->
+    <div class="print-only-header">
+         <img src="../assets/css/logo.png" alt="John Hay Hotels Logo" style="max-width: 200px; height: auto; margin-bottom: 15px;">
+        <h2 style="margin:0; color:#2F4F2F;">JOHN HAY HOTELS</h2>
+        <h3 style="margin:5px 0; font-weight:normal;">SHUTTLE SERVICE MONITORING REPORT</h3>
+        <p style="font-size:0.9rem; color:#666;">Report Generated on: <?php echo date("F d, Y - h:i A"); ?></p>
+    </div>
+
     <div class="page-header">
         <h1>Trip Logs</h1>
-        <!-- Optional: Add an Export Button here later -->
+        <!-- CLICKING THIS TRIGGERS THE PRINT DIALOG -->
+        <button onclick="window.print()" class="print-btn">
+            <i class="fa fa-print"></i> Print Report
+        </button>
     </div>
 
     <div class="table-card">
@@ -137,7 +203,6 @@ include '../db.php';
             </thead>
             <tbody>
                 <?php
-                // Fetch data joining tables
                 $sql = "SELECT t.*, d.name as dname, v.plate_number, g.name as gname 
                         FROM trips t 
                         LEFT JOIN drivers d ON t.driver_id = d.id 
@@ -149,7 +214,6 @@ include '../db.php';
 
                 if ($res->num_rows > 0) {
                     while($row = $res->fetch_assoc()) {
-                        // Determine badge class
                         $badgeClass = '';
                         if($row['trip_type'] == 'Incoming') $badgeClass = 'badge-in';
                         elseif($row['trip_type'] == 'Outgoing') $badgeClass = 'badge-out';
@@ -173,7 +237,6 @@ include '../db.php';
             </tbody>
         </table>
     </div>
-
 </div>
 
 </body>

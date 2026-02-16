@@ -4,28 +4,67 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-    /* OVERRIDE: Specific Styles for the Landing Page to match John Hay Vibe */
+    /* --- CRISP DESIGN: LOGO RESTORED & NO BLUR --- */
     
-    /* Background: Deep Forest Green with a subtle gradient */
     body {
-        background: linear-gradient(135deg, #1e3932 0%, #142823 100%);
+        background-color: #5C6E6A; /* Solid Muted Forest Green */
         min-height: 100vh;
         display: flex;
         flex-direction: column;
+        margin: 0;
+        overflow-x: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* Navbar Override for this page to blend in */
+    /* FIXED HEADER: Solid background, No blur, Restored Logo Layout */
     nav {
-        background: rgba(255, 255, 255, 0.05) !important;
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-        box-shadow: none !important;
+        background: #1A2D28 !important; /* Solid dark green */
+        border-bottom: 3px solid #C5A059 !important; /* Gold accent */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        height: 90px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 0 50px !important;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
     }
-    nav .logo { color: #fff; letter-spacing: 1px; text-transform: uppercase; }
-    nav a { color: #f4f4f4 !important; opacity: 0.8; transition: 0.3s; }
-    nav a:hover { opacity: 1; color: #C5A059 !important; }
 
-    /* Main Container Centering */
+    /* Styles to ensure the logo from header.php displays correctly */
+    .nav-brand, .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-decoration: none;
+    }
+
+    .header-logo, .nav-logo {
+        height: 60px !important;
+        width: auto !important;
+        display: block !important;
+    }
+
+    .brand-name {
+        color: #FFFFFF;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+
+    .nav-links a {
+        color: #FFFFFF !important;
+        text-decoration: none;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+        margin-left: 20px;
+    }
+
+    .nav-links a:hover { color: #C5A059 !important; }
+
+    /* Main Container */
     .landing-wrapper {
         flex: 1;
         display: flex;
@@ -34,96 +73,85 @@
         padding: 40px 20px;
     }
 
-    /* The White Card */
     .main-card {
-        background: #ffffff;
+        background: transparent; 
         width: 100%;
-        max-width: 900px;
-        border-radius: 12px;
-        padding: 50px;
-        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        max-width: 1000px;
         text-align: center;
-        border-top: 6px solid #C5A059; /* Gold Accent */
     }
 
     .main-card h1 {
-        font-family: 'Playfair Display', serif; /* Elegant Serif Font */
-        color: #1e3932;
-        font-size: 2.5rem;
-        margin-bottom: 10px;
+        font-family: 'Playfair Display', serif;
+        color: #ffffff;
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
     }
 
     .main-card p {
-        color: #666;
-        margin-bottom: 40px;
-        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0 auto 60px auto;
+        font-size: 1.2rem;
+        line-height: 1.6;
+        max-width: 850px;
     }
 
-    /* The Options Grid */
     .options-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 30px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 40px;
     }
 
-    /* The Action Buttons (Cards) */
+    /* ACTION CARDS: Solid, Dark, No Blur */
     .action-card {
         display: block;
         text-decoration: none;
-        background: #f8f9fa;
-        padding: 30px 20px;
-        border-radius: 10px;
-        border: 1px solid #e0e0e0;
+        background: #263431ff; /* Solid dark slate */
+        padding: 60px 30px;
+        border-radius: 30px;
+        border: none;
+        border-bottom: 6px solid #C5A059;
         transition: all 0.3s ease;
         position: relative;
-        overflow: hidden;
     }
 
     .action-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        border-color: #C5A059;
+        transform: translateY(-10px);
+        background: #45534f;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
     }
 
-    /* Icon Styling */
     .icon-box {
-        font-size: 3rem;
-        margin-bottom: 20px;
-        color: #1e3932;
-        transition: 0.3s;
-    }
-
-    .action-card:hover .icon-box {
+        font-size: 4rem;
+        margin-bottom: 30px;
         color: #C5A059;
+        transition: 0.3s;
     }
 
     .card-title {
         display: block;
-        font-size: 1.25rem;
-        font-weight: bold;
-        color: #333;
-        margin-bottom: 5px;
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #ffffff;
     }
 
-    .card-desc {
-        display: block;
-        font-size: 0.9rem;
-        color: #777;
-    }
-
-    /* Footer Override */
+    /* Footer */
     footer {
-        background: transparent !important;
-        color: rgba(255,255,255,0.4) !important;
-        margin-top: 0 !important;
-        font-size: 0.85rem;
+        background: rgba(0,0,0,0.3) !important;
+        color: rgba(255,255,255,0.5);
+        padding: 25px !important;
+        border: none !important;
+        text-align: center;
     }
 </style>
 
 <div class="landing-wrapper">
     <div class="main-card">
         <h1>Shuttle Service Monitoring</h1>
-        <p>Select a transaction type to proceed</p>
+        <p>Select a transaction type to proceed. Our shuttle service ensures every guest experiences seamless movement across our beautiful estate.</p>
 
         <div class="options-grid">
             
@@ -131,20 +159,18 @@
             <a href="form.php?type=Incoming" class="action-card">
                 <div class="icon-box">
                     <i class="fa-solid fa-bus-simple"></i>
-                    <i class="fa-solid fa-arrow-right" style="font-size: 1rem; position: relative; top: -5px;"></i>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 1.2rem; position: relative; top: -8px; margin-left: 10px;"></i>
                 </div>
                 <span class="card-title">Incoming Trip</span>
-               
             </a>
 
             <!-- 2. Outgoing -->
             <a href="form.php?type=Outgoing" class="action-card">
                 <div class="icon-box">
-                    <i class="fa-solid fa-arrow-left" style="font-size: 1rem; position: relative; top: -5px;"></i>
+                    <i class="fa-solid fa-arrow-left" style="font-size: 1.2rem; position: relative; top: -8px; margin-right: 10px;"></i>
                     <i class="fa-solid fa-bus-simple"></i>
                 </div>
                 <span class="card-title">Outgoing Trip</span>
-                
             </a>
 
             <!-- 3. Special Trip -->
@@ -153,7 +179,6 @@
                     <i class="fa-solid fa-star"></i>
                 </div>
                 <span class="card-title">Special Trip</span>
-                
             </a>
 
         </div>

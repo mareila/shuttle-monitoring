@@ -42,17 +42,114 @@ if (isset($_POST['login_btn'])) {
     <title>Admin Login - JHH Shuttle</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <style>
-        body { background: #2c3e50; display: flex; align-items: center; justify-content: center; height: 100vh;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .login-card { background: white; padding: 40px; border-radius: 8px; width: 350px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        .login-card h2 { color: #2F4F2F;; margin-bottom: 20px; }
-        .login-card input { margin-bottom: 15px; }
-        .error { color: red; margin-bottom: 10px; display: block; }
+        body { 
+            /* THE BACKGROUND IMAGE SETTINGS */
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                        url('assets/css/bg.jpg'); /* Change bg.jpg to your filename */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+
+        .login-card { 
+            background: rgba(255, 255, 255, 0.95); /* Slightly transparent white */
+            padding: 40px; 
+            border-radius: 15px; 
+            width: 380px; 
+            text-align: center; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            border-top: 6px solid #C5A059; /* John Hay Gold Accent */
+        }
+
+        .login-card h2 { 
+            color: #1A2D28; /* Forest Green */
+            margin-bottom: 25px; 
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            box-sizing: border-box; /* Critical for layout */
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1A2D28;
+            box-shadow: 0 0 5px rgba(26, 45, 40, 0.2);
+        }
+
+        button { 
+            background: #1A2D28; /* Forest Green */
+            color: #C5A059; /* Gold Text */
+            padding: 14px;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover { 
+            background: #14221E;
+            transform: translateY(-1px);
+        }
+
+        .error { 
+            background: #f8d7da;
+            color: #721c24; 
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px; 
+            display: block; 
+            font-size: 14px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .brand-logo {
+            max-width: 120px;
+            margin-bottom: 10px;
+        }
         
     </style>
 </head>
 <body>
 
 <div class="login-card">
+
+   
+    <!-- Optional: Add a logo inside the card -->
+    <img src="../assets/css/logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
     <h2>Admin Login</h2>
     <?php if(isset($error)) { echo "<span class='error'>$error</span>"; } ?>
     
@@ -67,7 +164,7 @@ if (isset($_POST['login_btn'])) {
         </div>
         <button type="submit" name="login_btn" style="width:100%;">Login</button>
     </form>
-    <p style="margin-top:10px; font-size:12px; color:#777;">Default: admin / admin123</p>
+   
 </div>
 
 </body>

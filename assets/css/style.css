@@ -34,3 +34,26 @@ button:hover { background: #219150; }
 /* Signature Preview */
 #sig-preview { margin-top: 10px; max-height: 80px; display: none; border: 1px dashed #ccc; }
 
+/* Ensure the page takes up the full height of the screen */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Full Viewport Height */
+}
+
+/* This is the magic part: flex: 1 makes this div grow 
+   to fill all available space, pushing the footer to the bottom */
+.main-content {
+    flex: 1;
+}
+
+footer {
+    width: 100%;
+    /* Keep your existing styles here */
+}
+
