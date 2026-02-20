@@ -52,11 +52,11 @@
     .sidebar-footer { margin-top: auto; padding-bottom: 20px; }
     .btn-logout {
         display: block; width: 100%;
-        background-color: #2F4F2F; color: #ffffff;
+        background-color: #2F4F2F; color: #fb6c6cff;
         text-align: center; padding: 15px 0;
         border-radius: 10px; text-decoration: none;
         font-family: 'Segoe UI', sans-serif;
-        font-size: 16px; font-weight: 700;
+        font-size: 16px; font-weight: 500;
         transition: 0.3s;
     }
     .btn-logout:hover { background-color: #1a331a; }
@@ -114,6 +114,6 @@
 
     <!-- 3. Footer -->
     <div class="sidebar-footer">
-        <a href="logout.php" class="btn-logout">LOGOUT</a>
+        <a href="logout.php" class="btn-logout">LOG OUT</a>
     </div>
 </div>

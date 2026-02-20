@@ -139,7 +139,7 @@
         <p class="hotel-sub">John Hay Hotels</p>
         
         <p class="description">
-            Experience the legendary charm of <b>The Manor</b> and <b>The Forest Lodge</b>. 
+            Experience the legendary charm of <b>John Hay Hotels</b>  Formly the Manor and The Forest Lodge 
             Nestled within the pine forests of Camp John Hay, our hotels provide a unique blend 
             of luxury, tranquility, and warm Filipino hospitality. Our shuttle service 
             ensures every guest experiences seamless movement across our beautiful estate.

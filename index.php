@@ -178,7 +178,7 @@
                 <div class="icon-box">
                     <i class="fa-solid fa-star"></i>
                 </div>
-                <span class="card-title">Special Trip</span>
+                <span class="card-title">Specials Trip</span>
             </a>
 
         </div>

@@ -2,8 +2,7 @@
 session_start();
 include '../db.php';
 
-// --- AUTO-CREATE ADMIN ACCOUNT (FOR FIRST TIME USE) ---
-// This ensures you have an account. You can remove this block later.
+
 $check = $conn->query("SELECT * FROM admins WHERE username='admin'");
 if ($check->num_rows == 0) {
     $pass = password_hash('admin123', PASSWORD_DEFAULT);

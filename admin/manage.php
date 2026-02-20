@@ -12,23 +12,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int)$_GET['delete_driver'];
         if ($conn->query("DELETE FROM drivers WHERE id=$id")) {
             $message = "Driver deleted.";
-        } else {
+        }
+        else {
             $message = "Error.";
             $is_error = true;
         }
-    } elseif (isset($_GET['delete_vehicle'])) {
+    }
+    elseif (isset($_GET['delete_vehicle'])) {
         $id = (int)$_GET['delete_vehicle'];
         if ($conn->query("DELETE FROM vehicles WHERE id=$id")) {
             $message = "Vehicle deleted.";
-        } else {
+        }
+        else {
             $message = "Error.";
             $is_error = true;
         }
-    } elseif (isset($_GET['delete_guard'])) {
+    }
+    elseif (isset($_GET['delete_guard'])) {
         $id = (int)$_GET['delete_guard'];
         if ($conn->query("DELETE FROM guards WHERE id=$id")) {
             $message = "Guard deleted.";
-        } else {
+        }
+        else {
             $message = "Error.";
             $is_error = true;
         }
@@ -51,15 +56,18 @@ if (isset($_POST['add_resource'])) {
 
     if ($type == 'driver') {
         $sql = "INSERT INTO drivers (name) VALUES ('$val1')";
-    } elseif ($type == 'vehicle') {
+    }
+    elseif ($type == 'vehicle') {
         $sql = "INSERT INTO vehicles (plate_number) VALUES ('$val1')";
-    } elseif ($type == 'guard') {
+    }
+    elseif ($type == 'guard') {
         $sql = "INSERT INTO guards (name, signature_file) VALUES ('$val1', '$val2')";
     }
 
     if ($conn->query($sql) === TRUE) {
         $message = "New " . ucfirst($type) . " added successfully!";
-    } else {
+    }
+    else {
         $message = "Error: " . $conn->error;
         $is_error = true;
     }
@@ -74,6 +82,10 @@ if (isset($_POST['add_resource'])) {
 $drivers = $conn->query("SELECT * FROM drivers ORDER BY name ASC");
 $vehicles = $conn->query("SELECT * FROM vehicles ORDER BY plate_number ASC");
 $guards = $conn->query("SELECT * FROM guards ORDER BY name ASC");
+
+$driver_count = $drivers->num_rows;
+$vehicle_count = $vehicles->num_rows;
+$guard_count = $guards->num_rows;
 
 // D) Message Handling
 $session_message = '';
@@ -92,12 +104,13 @@ if (isset($_SESSION['message'])) {
     <meta charset="UTF-8">
     <title>Manage Resources - John Hay Hotels</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
-        /* --- ENHANCED INTERACTIVE THEME --- */
+        /* --- BASE --- */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #EBE5CE;
+            background-color: #f8f2da;
             margin: 0;
             padding: 0;
             color: #2F4F2F;
@@ -110,119 +123,204 @@ if (isset($_SESSION['message'])) {
             box-sizing: border-box;
         }
 
-        h1 {
-            
+        /* --- PAGE HEADER --- */
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-weight: 800;
             color: #2F4F2F;
             font-size: 3rem;
             margin: 0;
-            margin-bottom: 40px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
         }
 
-        .manage-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 40px;
+        .page-header p {
+            margin: 6px 0 0;
+            color: #888;
+            font-size: 0.95rem;
         }
 
+        /* --- GRID --- */
+        .manage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- CARD --- */
         .card {
             background: #FFFFFF;
-            padding: 35px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(47, 79, 47, 0.08);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 1px solid rgba(200, 170, 110, 0.2);
+            padding: 0;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(47, 79, 47, 0.06);
+            border: 1px solid rgba(200, 170, 110, 0.08);
             position: relative;
             overflow: hidden;
+            transition: all 0.35s ease;
         }
 
         .card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 20px 40px rgba(47, 79, 47, 0.15);
-            border-color: #C8AA6E;
+            box-shadow: 0 16px 40px rgba(47, 79, 47, 0.1);
+            border-color: rgba(200, 170, 110, 0.25);
         }
 
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: #C8AA6E;
-            transition: height 0.3s ease;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: linear-gradient(90deg, #2F4F2F, #C8AA6E);
         }
 
-        .card:hover::before { height: 8px; }
+        .card-body {
+            padding: 30px 32px 35px;
+        }
 
-        .card h3 {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 1.6rem;
-            margin: 0 0 25px 0;
-            border-bottom: 2px solid #f8f2da;
-            padding-bottom: 15px;
+        .card-title {
+            font-size: 1.3rem;
+            margin: 0 0 24px 0;
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #1a2d28;
+            color: #2F4F2F;
+            font-weight: 800;
         }
 
-        input, select {
+        .card-title i {
+            color: #C8AA6E;
+            font-size: 1.1rem;
+        }
+
+        /* --- VIEW BUTTONS --- */
+        .view-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .view-btn {
             width: 100%;
-            padding: 14px 18px;
-            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: #fdfbf4;
+            color: #2F4F2F;
+            border: 2px solid #f0ebd6;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0;
+            box-shadow: none;
+        }
+
+        .view-btn:hover {
+            background: #f8f2da;
+            border-color: #C8AA6E;
+            transform: translateX(6px);
+            box-shadow: 0 4px 12px rgba(200, 170, 110, 0.12);
+        }
+
+        .view-btn .btn-icon {
+            width: 42px;
+            height: 42px;
             border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .view-btn .btn-icon.green { background: rgba(47, 79, 47, 0.08); color: #2F4F2F; }
+        .view-btn .btn-icon.gold { background: rgba(200, 170, 110, 0.12); color: #C8AA6E; }
+        .view-btn .btn-icon.brown { background: rgba(139, 115, 85, 0.1); color: #8B7355; }
+
+        .view-btn .btn-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .view-btn .btn-text .label { font-weight: 700; color: #2F4F2F; }
+        .view-btn .btn-text .count { font-size: 0.78rem; color: #aaa; margin-top: 2px; }
+
+        .view-btn .btn-arrow {
+            color: #ccc;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover .btn-arrow { color: #C8AA6E; transform: translateX(4px); }
+
+        /* --- FORM STYLES --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #888;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
             border: 2px solid #eee;
             box-sizing: border-box;
-            font-size: 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
             transition: all 0.3s ease;
             background-color: #fafafa;
+            margin: 0;
         }
 
-        input:focus, select:focus {
+        .form-group input:focus,
+        .form-group select:focus {
             outline: none;
             border-color: #C8AA6E;
             background-color: #fff;
             box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1);
-            transform: scale(1.01);
         }
 
-        button {
+        .submit-btn {
             width: 100%;
             padding: 16px;
-            background-color: #2F4F2F;
-            color: #FFFFFF;
+            background: linear-gradient(135deg, #2F4F2F, #1A2D28);
+            color: #C8AA6E;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             text-transform: uppercase;
             letter-spacing: 1.5px;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(47, 79, 47, 0.2);
+            box-shadow: 0 4px 15px rgba(47, 79, 47, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
 
-        button:hover {
-            background-color: #1a2d28;
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(47, 79, 47, 0.3);
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(47, 79, 47, 0.3);
+            color: #fff;
         }
 
-        .view-btn {
-            background-color: #fcfcfc;
-            color: #2F4F2F;
-            border: 2px solid #eee;
-            margin-bottom: 15px;
-            box-shadow: none;
-        }
-
-        .view-btn:hover {
-            background-color: #f8f2da;
-            border-color: #C8AA6E;
-            color: #1a2d28;
-        }
-
+        /* --- MODAL --- */
         .modal {
             position: fixed;
             top: 0; left: 0;
@@ -232,91 +330,247 @@ if (isset($_SESSION['message'])) {
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
+            z-index: 2000;
         }
 
-        .modal.active { display: flex; animation: fadeIn 0.3s ease; }
-
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal.active { display: flex; animation: modalFadeIn 0.3s ease; }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .modal-content {
             background-color: #fff;
-            padding: 40px;
             border-radius: 20px;
             width: 90%;
-            max-width: 550px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            max-width: 520px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
             position: relative;
-            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: modalSlideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes modalSlideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: linear-gradient(90deg, #2F4F2F, #C8AA6E);
+        }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #f8f2da;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+            padding: 28px 30px 18px;
+            border-bottom: 1px solid #f5f0e0;
+            flex-shrink: 0;
         }
 
-        .modal-header h2 { margin: 0; color: #2F4F2F; font-family: 'Playfair Display', serif; font-size: 1.8rem; }
+        .modal-header h2 {
+            margin: 0;
+            color: #2F4F2F;
+            font-size: 1.4rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header h2 i { color: #C8AA6E; }
 
         .close-modal-btn {
             background: #f8f2da;
             border: none;
             font-size: 1.2rem;
             color: #C8AA6E;
-            width: 35px;
-            height: 35px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: all 0.3s ease;
+            padding: 0;
+            box-shadow: none;
         }
 
         .close-modal-btn:hover { background: #C8AA6E; color: #fff; transform: rotate(90deg); }
+
+        .modal-body {
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        /* --- RESOURCE LIST --- */
+        .resource-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
 
         .resource-list li {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 10px;
-            border-bottom: 1px solid #f0f0f0;
+            padding: 16px 30px;
+            border-bottom: 1px solid #f8f4e8;
+            transition: all 0.2s ease;
         }
 
-        .delete-btn { color: #e74c3c; padding: 8px; transition: all 0.2s; cursor: pointer; }
-        .delete-btn:hover { transform: scale(1.2); }
+        .resource-list li:last-child { border-bottom: none; }
 
-        /* Confirmation Button specific */
+        .resource-list li:hover {
+            background: #fdfbf4;
+        }
+
+        .resource-list li .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .resource-list li .item-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #f8f2da;
+            color: #C8AA6E;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .resource-list li .item-name {
+            font-weight: 600;
+            color: #2F4F2F;
+            font-size: 0.95rem;
+        }
+
+        .delete-btn {
+            color: #ccc;
+            padding: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.06); transform: scale(1.1); }
+
+        .empty-list {
+            text-align: center;
+            padding: 40px 20px;
+            color: #ccc;
+        }
+
+        .empty-list i { font-size: 2rem; margin-bottom: 10px; display: block; }
+        .empty-list p { font-size: 0.9rem; }
+
+        /* --- DELETE CONFIRM --- */
+        .delete-modal-body {
+            text-align: center;
+            padding: 35px 30px;
+        }
+
+        .delete-modal-body .warn-icon {
+            font-size: 3.5rem;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .delete-modal-body h2 {
+            color: #1a2d28;
+            margin: 0 0 10px;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .delete-modal-body p {
+            color: #777;
+            margin: 0 0 28px;
+            font-size: 0.95rem;
+        }
+
+        .delete-actions {
+            display: flex;
+            gap: 14px;
+        }
+
+        .delete-actions .cancel-btn {
+            flex: 1;
+            padding: 14px;
+            background: #f5f5f5;
+            color: #555;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: none;
+        }
+
+        .delete-actions .cancel-btn:hover { background: #eee; }
+
         #confirm-delete-link {
-            background-color: #e74c3c;
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: white;
             text-decoration: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 10px;
-            font-weight: bold;
-            flex: 1;
-            height: 50px;
-            transition: 0.3s;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
         }
-        #confirm-delete-link:hover { background-color: #c0392b; transform: translateY(-2px); }
 
+        #confirm-delete-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        /* --- TOAST --- */
         .toast-modal {
             position: fixed; top: 40px; left: 50%; transform: translateX(-50%);
-            padding: 18px 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-            font-size: 1.1rem; font-weight: 700; z-index: 9999; border-left: 8px solid;
-            animation: toastIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 16px 36px; border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            font-size: 1rem; font-weight: 700; z-index: 9999;
+            border-left: 6px solid;
+            animation: toastSlide 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        @keyframes toastIn { from { top: -100px; opacity: 0; } to { top: 40px; opacity: 1; } }
-        .toast-modal.success { background-color: #fff; color: #2F4F2F; border-left-color: #2ecc71; }
-        .toast-modal.error { background-color: #fff; color: #c0392b; border-left-color: #e74c3c; }
+        @keyframes toastSlide { from { top: -80px; opacity: 0; } to { top: 40px; opacity: 1; } }
+        .toast-modal.success { background: #fff; color: #2F4F2F; border-left-color: #2ecc71; }
+        .toast-modal.error { background: #fff; color: #c0392b; border-left-color: #e74c3c; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .main-content { padding: 30px; }
+            .manage-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content { margin-left: 0; padding: 20px; }
+            .page-header h1 { font-size: 2rem; }
+            .manage-grid { grid-template-columns: 1fr; gap: 20px; }
+            .card-body { padding: 24px; }
+            .modal-content { width: 95%; }
+        }
     </style>
 </head>
 
@@ -326,31 +580,79 @@ if (isset($_SESSION['message'])) {
 
     <?php if ($session_message): ?>
         <div id="flash-modal" class="toast-modal <?php echo $session_is_error ? 'error' : 'success'; ?>"><?php echo $session_message; ?></div>
-    <?php endif; ?>
+    <?php
+endif; ?>
 
     <div class="main-content">
-        <h1>Manage Resources</h1>
+        <div class="page-header">
+            <h1>Manage Resources</h1>
+            <p><i class="fa-solid fa-sliders"></i>&nbsp; Drivers, Vehicles & Guards</p>
+        </div>
 
         <div class="manage-grid">
+            <!-- VIEW EXISTING DATA -->
             <div class="card">
-                <h3><i class="fa-solid fa-list"></i> View Existing Data</h3>
-                <button class="view-btn" data-modal-target="#drivers-modal">View All Drivers</button>
-                <button class="view-btn" data-modal-target="#vehicles-modal">View All Vehicles</button>
-                <button class="view-btn" data-modal-target="#guards-modal">View All Guards</button>
+                <div class="card-body">
+                    <div class="card-title">
+                        <i class="fa-solid fa-database"></i> Existing Resources
+                    </div>
+                    <div class="view-btn-group">
+                        <button class="view-btn" data-modal-target="#drivers-modal">
+                            <div class="btn-icon green"><i class="fa-solid fa-id-card-clip"></i></div>
+                            <div class="btn-text">
+                                <div class="label">Drivers</div>
+                                <div class="count"><?php echo $driver_count; ?> registered</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right btn-arrow"></i>
+                        </button>
+                        <button class="view-btn" data-modal-target="#vehicles-modal">
+                            <div class="btn-icon gold"><i class="fa-solid fa-shuttle-van"></i></div>
+                            <div class="btn-text">
+                                <div class="label">Vehicles</div>
+                                <div class="count"><?php echo $vehicle_count; ?> registered</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right btn-arrow"></i>
+                        </button>
+                        <button class="view-btn" data-modal-target="#guards-modal">
+                            <div class="btn-icon brown"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="btn-text">
+                                <div class="label">Guards</div>
+                                <div class="count"><?php echo $guard_count; ?> registered</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right btn-arrow"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
 
+            <!-- ADD NEW RESOURCE -->
             <div class="card">
-                <h3><i class="fa-solid fa-plus"></i> Add New Resource</h3>
-                <form method="post">
-                    <select name="add_type" id="add_type">
-                        <option value="driver">Add Driver</option>
-                        <option value="vehicle">Add Vehicle</option>
-                        <option value="guard">Add Guard</option>
-                    </select>
-                    <input type="text" name="value1" placeholder="Enter Name or Plate Number" required>
-                    <input type="text" name="value2" id="sig_input" placeholder="Signature file (e.g. sig.png)" style="display:none;">
-                    <button type="submit" name="add_resource">Add Resource</button>
-                </form>
+                <div class="card-body">
+                    <div class="card-title">
+                        <i class="fa-solid fa-circle-plus"></i> Add New Resource
+                    </div>
+                    <form method="post">
+                        <div class="form-group">
+                            <label>Resource Type</label>
+                            <select name="add_type" id="add_type">
+                                <option value="driver">Driver</option>
+                                <option value="vehicle">Vehicle</option>
+                                <option value="guard">Guard</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Name / Plate Number</label>
+                            <input type="text" name="value1" placeholder="Enter name or plate number" required>
+                        </div>
+                        <div class="form-group" id="sig_group" style="display:none;">
+                            <label>Signature File</label>
+                            <input type="text" name="value2" id="sig_input" placeholder="e.g. signature.png">
+                        </div>
+                        <button type="submit" name="add_resource" class="submit-btn">
+                            <i class="fa-solid fa-plus"></i> Add Resource
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -359,71 +661,111 @@ if (isset($_SESSION['message'])) {
     <div class="modal" id="drivers-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Existing Drivers</h2>
+                <h2><i class="fa-solid fa-id-card-clip"></i> Drivers</h2>
                 <button class="close-modal-btn">&times;</button>
             </div>
-            <ul class="resource-list">
-                <?php $drivers->data_seek(0);
-                while ($row = $drivers->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_driver=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
-                <?php endwhile; ?>
-            </ul>
+            <div class="modal-body">
+                <ul class="resource-list">
+                    <?php $drivers->data_seek(0);
+$i = 1;
+if ($drivers->num_rows > 0):
+    while ($row = $drivers->fetch_assoc()): ?>
+                            <li>
+                                <div class="item-info">
+                                    <span class="item-number"><?php echo $i++; ?></span>
+                                    <span class="item-name"><?php echo htmlspecialchars($row['name']); ?></span>
+                                </div>
+                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_driver=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                            </li>
+                        <?php
+    endwhile;
+else: ?>
+                        <li class="empty-list"><i class="fa-solid fa-user-slash"></i><p>No drivers registered</p></li>
+                    <?php
+endif; ?>
+                </ul>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="vehicles-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Existing Vehicles</h2>
+                <h2><i class="fa-solid fa-shuttle-van"></i> Vehicles</h2>
                 <button class="close-modal-btn">&times;</button>
             </div>
-            <ul class="resource-list">
-                <?php $vehicles->data_seek(0);
-                while ($row = $vehicles->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['plate_number']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_vehicle=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
-                <?php endwhile; ?>
-            </ul>
+            <div class="modal-body">
+                <ul class="resource-list">
+                    <?php $vehicles->data_seek(0);
+$i = 1;
+if ($vehicles->num_rows > 0):
+    while ($row = $vehicles->fetch_assoc()): ?>
+                            <li>
+                                <div class="item-info">
+                                    <span class="item-number"><?php echo $i++; ?></span>
+                                    <span class="item-name"><?php echo htmlspecialchars($row['plate_number']); ?></span>
+                                </div>
+                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_vehicle=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                            </li>
+                        <?php
+    endwhile;
+else: ?>
+                        <li class="empty-list"><i class="fa-solid fa-car-burst"></i><p>No vehicles registered</p></li>
+                    <?php
+endif; ?>
+                </ul>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="guards-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Existing Guards</h2>
+                <h2><i class="fa-solid fa-shield-halved"></i> Guards</h2>
                 <button class="close-modal-btn">&times;</button>
             </div>
-            <ul class="resource-list">
-                <?php $guards->data_seek(0);
-                while ($row = $guards->fetch_assoc()): ?>
-                    <li><span><?php echo htmlspecialchars($row['name']); ?></span><a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a></li>
-                <?php endwhile; ?>
-            </ul>
+            <div class="modal-body">
+                <ul class="resource-list">
+                    <?php $guards->data_seek(0);
+$i = 1;
+if ($guards->num_rows > 0):
+    while ($row = $guards->fetch_assoc()): ?>
+                            <li>
+                                <div class="item-info">
+                                    <span class="item-number"><?php echo $i++; ?></span>
+                                    <span class="item-name"><?php echo htmlspecialchars($row['name']); ?></span>
+                                </div>
+                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                            </li>
+                        <?php
+    endwhile;
+else: ?>
+                        <li class="empty-list"><i class="fa-solid fa-shield-halved"></i><p>No guards registered</p></li>
+                    <?php
+endif; ?>
+                </ul>
+            </div>
         </div>
     </div>
 
-    <!-- CUSTOM SYSTEM DELETE CONFIRMATION MODAL -->
+    <!-- DELETE CONFIRMATION MODAL -->
     <div class="modal" id="delete-confirm-modal">
-        <div class="modal-content" style="max-width: 450px; text-align: center; border-top: 6px solid #e74c3c;">
-            <div style="font-size: 3.5rem; color: #e74c3c; margin-bottom: 15px;">
-                <i class="fa-solid fa-circle-exclamation"></i>
-            </div>
-            <h2 style="font-family: 'Playfair Display', serif; color: #1a2d28; margin-bottom: 10px;">Are you sure?</h2>
-            <p style="color: #666; margin-bottom: 25px;">This action is permanent and cannot be undone.</p>
-            
-            <div style="display: flex; gap: 15px;">
-                <button type="button" id="cancel-delete-btn" style="flex: 1; background: #f0f0f0; color: #333; height: 50px;">
-                    CANCEL
-                </button>
-                <a id="confirm-delete-link" href="#">
-                    DELETE
-                </a>
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="delete-modal-body">
+                <div class="warn-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h2>Are you sure?</h2>
+                <p>This action is permanent and cannot be undone.</p>
+                <div class="delete-actions">
+                    <button type="button" class="cancel-btn" id="cancel-delete-btn">Cancel</button>
+                    <a id="confirm-delete-link" href="#">Delete</a>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         document.getElementById('add_type').addEventListener('change', function() {
-            document.getElementById('sig_input').style.display = (this.value === 'guard') ? 'block' : 'none';
+            document.getElementById('sig_group').style.display = (this.value === 'guard') ? 'block' : 'none';
         });
 
         // Modal Logic
@@ -442,7 +784,7 @@ if (isset($_SESSION['message'])) {
             });
         });
 
-        // --- CUSTOM DELETE LOGIC ---
+        // Delete Confirmation
         function showDeletePrompt(event, url) {
             event.preventDefault();
             const deleteModal = document.getElementById('delete-confirm-modal');
@@ -461,11 +803,11 @@ if (isset($_SESSION['message'])) {
             }
         }
 
+        // Auto-dismiss toast
         const flashModal = document.getElementById('flash-modal');
         if (flashModal) {
-            setTimeout(() => {
-                flashModal.classList.add('fade-out');
-            }, 3000);
+            setTimeout(() => { flashModal.style.opacity = '0'; flashModal.style.transition = 'opacity 0.5s'; }, 3000);
+            setTimeout(() => { flashModal.remove(); }, 3500);
         }
     </script>
 </body>
