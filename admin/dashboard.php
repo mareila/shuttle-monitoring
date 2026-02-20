@@ -10,11 +10,12 @@ include '../db.php';
     <!-- Fonts & Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
    <style>
-        /* --- DASHBOARD THEME (ENHANCED INTERACTIVE VERSION) --- */
+        /* --- DASHBOARD THEME --- */
         body {
-            background-color: #f8f2daff; /* Light Beige Background */
+            background-color: #f8f2daff; 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             padding: 0;
@@ -30,11 +31,10 @@ include '../db.php';
 
         h1.page-title {
             font-weight: 800;
-            color: #2F4F2F;
+            color: #1A2D28; /* Deep Spruce */
             font-size: 3rem;
             margin: 0;
             margin-bottom: 40px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
         }
 
         .dashboard-grid {
@@ -44,10 +44,14 @@ include '../db.php';
             margin-bottom: 40px;
         }
 
-        /* --- IMPROVED INTERACTIVE CARDS --- */
+        /* NEW: Grid for 4 smaller items in one row */
+        .breakdown-grid {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 20px;
+        }
+
         .card {
             background: #FFFFFF;
-            border-radius: 15px;
             padding: 40px 30px;
             box-shadow: 0 10px 20px rgba(47, 79, 47, 0.05);
             text-align: center;
@@ -58,11 +62,16 @@ include '../db.php';
             align-items: center;
             height: 100px;
             position: relative;
-            overflow: hidden; /* Clips the hover effects */
+            overflow: hidden;
             border: 1px solid rgba(200, 170, 110, 0.1);
         }
 
-        /* Subtle Gold Bar at the top of every card */
+        /* NEW: Smaller Card Variant */
+        .mini-card {
+            height: 70px !important;
+            padding: 20px 15px !important;
+        }
+
         .card::before {
             content: '';
             position: absolute;
@@ -70,75 +79,47 @@ include '../db.php';
             left: 0;
             width: 100%;
             height: 5px;
-            background: #C8AA6E;
-            transition: height 0.3s ease;
+            background: #C5A059; /* Muted Gold */
         }
 
-        /* Interactive Hover State */
         .card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 20px 40px rgba(47, 79, 47, 0.15);
-            border-color: #C8AA6E;
-        }
-
-        /* Top bar expands on hover */
-        .card:hover::before {
-            height: 8px;
-        }
-
-        /* Animated light sweep effect on hover */
-        .card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
-            transform: skewX(-25deg);
-            transition: 0.5s;
-        }
-
-        .card:hover::after {
-            left: 150%;
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(47, 79, 47, 0.15);
         }
 
         .card h3 {
             font-family: 'Lato', sans-serif;
             font-size: 0.9rem;
-            color: #666;
+            color: #7D6B2D; /* Old Olive */
             margin: 0 0 15px 0;
             text-transform: uppercase;
             letter-spacing: 2px;
             font-weight: 700;
-            transition: color 0.3s ease;
-            z-index: 1;
         }
 
-        .card:hover h3 {
-            color: #C8AA6E;
+        /* Small Text for Mini Cards */
+        .mini-card h3 {
+            font-size: 0.7rem;
+            margin-bottom: 5px;
         }
 
         .card .number {
             font-family: 'Playfair Display', serif;
             font-size: 4rem;
-            color: #2F4F2F;
+            color: #1A2D28;
             font-weight: 700;
             margin: 0;
-            transition: transform 0.3s ease, color 0.3s ease;
-            z-index: 1;
         }
 
-        .card:hover .number {
-            transform: scale(1.1);
-            color: #1e331e;
+        /* Small Numbers for Mini Cards */
+        .mini-card .number {
+            font-size: 2.2rem !important;
         }
 
-        /* --- SECTION DIVIDER --- */
         .section-header {
             font-family: 'Segoe UI', sans-serif;
             font-weight: 700;
-            color: #2F4F2F;
+            color: #1A2D28;
             font-size: 1.6rem;
             margin-top: 40px;
             margin-bottom: 25px;
@@ -154,20 +135,17 @@ include '../db.php';
             left: 0;
             height: 100%;
             width: 6px;
-            background: #C8AA6E;
+            background: #C5A059;
             border-radius: 10px;
         }
 
-        /* Responsive Fixes */
-        @media (max-width: 1024px) {
-            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
-            .main-content { padding: 30px; }
+        @media (max-width: 1200px) {
+            .breakdown-grid { grid-template-columns: repeat(2, 1fr) !important; }
         }
 
         @media (max-width: 768px) {
             .main-content { margin-left: 0; padding: 20px; }
-            .dashboard-grid { grid-template-columns: 1fr; }
-            h1.page-title { font-size: 2.2rem; }
+            .dashboard-grid, .breakdown-grid { grid-template-columns: 1fr !important; }
         }
     </style>
 </head>
@@ -177,11 +155,10 @@ include '../db.php';
 
 <div class="main-content">
     
-    <!-- Title matching the design -->
     <h1 class="page-title">Dashboard</h1>
 
     <?php
-    // --- PHP DATA FETCHING ---
+    // --- DATA FETCHING ---
     function getSum($conn, $col, $condition = "1") {
         $sql = "SELECT SUM($col) as total FROM trips WHERE $condition";
         $res = $conn->query($sql);
@@ -206,7 +183,7 @@ include '../db.php';
     $out_fw = getSum($conn, 'fw_pax', "trip_type='Outgoing'");
     ?>
 
-    <!-- ROW 1: Corresponds to the 3 boxes in your Figma -->
+    <!-- ROW 1: Main Stats -->
     <div class="dashboard-grid">
         <div class="card">
             <h3>Total Pax (GW)</h3>
@@ -222,33 +199,87 @@ include '../db.php';
         </div>
     </div>
 
-    <!-- Extra Data (Detailed Breakdown) -->
+    <!-- ROW 2: Trip Breakdown (Mini Cards in One Row) -->
     <div class="section-header">Trip Breakdown</div>
 
-    <div class="dashboard-grid">
-        <!-- Incoming -->
-        <div class="card">
+    <div class="dashboard-grid breakdown-grid">
+        <div class="card mini-card">
             <h3>Incoming (GW)</h3>
             <div class="number"><?php echo $inc_gw; ?></div>
         </div>
-        <div class="card">
+        <div class="card mini-card">
             <h3>Incoming (FW)</h3>
             <div class="number"><?php echo $inc_fw; ?></div>
         </div>
-        <div></div> <!-- Empty slot for grid balance -->
-
-        <!-- Outgoing -->
-        <div class="card">
+        <div class="card mini-card">
             <h3>Outgoing (GW)</h3>
             <div class="number"><?php echo $out_gw; ?></div>
         </div>
-        <div class="card">
+        <div class="card mini-card">
             <h3>Outgoing (FW)</h3>
             <div class="number"><?php echo $out_fw; ?></div>
         </div>
     </div>
+    
+    <!-- GRAPH SECTION -->
+    <div class="section-header">Trip Statistics Trend</div>
+    
+    <div style="background: #FFFFFF; padding: 40px; border-radius: 15px; box-shadow: 0 10px 20px rgba(47, 79, 47, 0.05); border: 1px solid rgba(200, 170, 110, 0.1); margin-bottom: 50px;">
+        <canvas id="tripsLineChart" style="max-height: 400px; width: 100%;"></canvas>
+    </div>
 
+    <script>
+        const ctxLine = document.getElementById('tripsLineChart').getContext('2d');
+        const spruceGradient = ctxLine.createLinearGradient(0, 0, 0, 400);
+        spruceGradient.addColorStop(0, 'rgba(26, 45, 40, 0.2)');
+        spruceGradient.addColorStop(1, 'rgba(26, 45, 40, 0.0)');
+
+        const goldGradient = ctxLine.createLinearGradient(0, 0, 0, 400);
+        goldGradient.addColorStop(0, 'rgba(197, 160, 89, 0.2)');
+        goldGradient.addColorStop(1, 'rgba(197, 160, 89, 0.0)');
+
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['Incoming', 'Outgoing', 'Special Trips'],
+                datasets: [
+                    {
+                        label: 'GW Pax',
+                        data: [<?php echo $inc_gw; ?>, <?php echo $out_gw; ?>, <?php echo $total_gw - ($inc_gw + $out_gw); ?>],
+                        borderColor: '#1A2D28',
+                        backgroundColor: spruceGradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#1A2D28',
+                        pointRadius: 6,
+                        borderWidth: 3
+                    },
+                    {
+                        label: 'FW Pax',
+                        data: [<?php echo $inc_fw; ?>, <?php echo $out_fw; ?>, <?php echo $total_fw - ($inc_fw + $out_fw); ?>],
+                        borderColor: '#C5A059',
+                        backgroundColor: goldGradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#C5A059',
+                        pointRadius: 6,
+                        borderWidth: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { font: { family: 'Lato', size: 14 }, color: '#7D6B2D' } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#7D6B2D' } },
+                    x: { ticks: { color: '#7D6B2D', font: { weight: 'bold' } } }
+                }
+            }
+        });
+    </script>
 </div>
-
 </body>
 </html>
