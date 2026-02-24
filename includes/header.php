@@ -6,10 +6,10 @@
     <title>JHH Shuttle Monitoring</title>
     
     <?php
-        // AUTO-DETECTION PATH: Ensures logo/CSS works from root OR admin folders
-        $folder = basename(dirname($_SERVER['PHP_SELF']));
-        $path = ($folder == 'admin') ? '../' : '';
-    ?>
+// AUTO-DETECTION PATH: Ensures logo/CSS works from root OR admin folders
+$folder = basename(dirname($_SERVER['PHP_SELF']));
+$path = ($folder == 'admin') ? '../' : '';
+?>
 
     <!-- Load Google Fonts for a professional look -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
@@ -145,11 +145,8 @@
     <!-- LOGO AND BRANDING -->
     <a href="<?php echo $path; ?>index.php" class="nav-brand">
         <!-- Make sure logo.png is in your assets/css folder -->
-        <img src="<?php echo $path; ?>assets/css/icon.png" alt="Logo" class="header-logo">
-        <div class="brand-text-container">
-            <span class="brand-name">John Hay Hotels</span>
-            <span class="brand-sub">Shuttle Service</span>
-        </div>
+        <img src="<?php echo $path; ?>assets/css/logo.png" alt="Logo" class="header-logo" style="filter: brightness(1.1) contrast(1.05);">
+       
     </a>
 
     <!-- LINKS -->

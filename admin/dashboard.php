@@ -28,6 +28,12 @@ include '../db.php';
             padding: 50px 60px;
             min-height: 100vh;
             box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content { margin-left: 0; padding: 40px 20px; }
+            h1.page-title { font-size: 2.2rem; margin-top: 50px; text-align: center; }
         }
 
         h1.page-title {
@@ -46,94 +52,87 @@ include '../db.php';
             margin-bottom: 40px;
         }
 
-        /* --- IMPROVED INTERACTIVE CARDS --- */
+        /* --- PREMIUM MAIN CARDS --- */
         .card {
             background: #FFFFFF;
-            padding: 30px 20px;
-            box-shadow: 0 10px 20px rgba(47, 79, 47, 0.05);
-            text-align: center;
+            padding: 30px 24px;
+            border-radius: 20px;
+            text-align: left;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            height: 140px;
-            border-radius: 16px;
+            gap: 25px;
+            height: auto;
+            min-height: 150px;
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(200, 170, 110, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(47, 79, 47, 0.04);
         }
 
-        /* Subtle Gold Bar at the top of every card */
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
+            left: 0; top: 0;
+            width: 6px; height: 100%;
             background: #C8AA6E;
-            transition: height 0.3s ease;
+            transition: width 0.3s ease;
         }
 
-        /* Interactive Hover State */
         .card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 20px 40px rgba(47, 79, 47, 0.15);
-            border-color: #C8AA6E;
+            transform: translateY(-8px);
+            box-shadow: 0 20px 45px rgba(47, 79, 47, 0.1);
+            border-color: rgba(200, 170, 110, 0.3);
         }
 
-        /* Top bar expands on hover */
         .card:hover::before {
-            height: 8px;
+            width: 10px;
         }
 
-        /* Animated light sweep effect on hover */
-        .card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
-            transform: skewX(-25deg);
-            transition: 0.5s;
+        .card .card-icon-large {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
         }
 
-        .card:hover::after {
-            left: 150%;
+        /* Card Color Themes */
+        .card.gw-theme .card-icon-large { background: linear-gradient(135deg, #2F4F2F, #4A6E4A); color: #fff; }
+        .card.gw-theme::before { background: #2F4F2F; }
+        
+        .card.fw-theme .card-icon-large { background: linear-gradient(135deg, #C8AA6E, #E2C284); color: #fff; }
+        .card.fw-theme::before { background: #C8AA6E; }
+
+        .card.spec-theme .card-icon-large { background: linear-gradient(135deg, #7B1FA2, #9C27B0); color: #fff; }
+        .card.spec-theme::before { background: #7B1FA2; }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
         }
 
         .card h3 {
             font-family: 'Lato', sans-serif;
-            font-size: 0.9rem;
-            color: #666;
-            margin: 0 0 15px 0;
+            font-size: 0.85rem;
+            color: #888;
+            margin: 0 0 5px 0;
             text-transform: uppercase;
             letter-spacing: 2px;
-            font-weight: 700;
-            transition: color 0.3s ease;
-            z-index: 1;
-        }
-
-        .card:hover h3 {
-            color: #C8AA6E;
+            font-weight: 800;
         }
 
         .card .number {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 3rem;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 2.8rem;
             color: #2F4F2F;
-            font-weight: 700;
+            font-weight: 900;
             margin: 0;
-            transition: transform 0.3s ease, color 0.3s ease;
-            z-index: 1;
-        }
-
-        .card:hover .number {
-            transform: scale(1.1);
-            color: #1e331e;
+            line-height: 1;
         }
 
         /* --- SECTION DIVIDER --- */
@@ -160,29 +159,87 @@ include '../db.php';
             border-radius: 10px;
         }
 
-        /* 4-column grid for Trip Breakdown */
+        /* 6-column grid for Trip Breakdown */
         .breakdown-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 30px;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
             margin-bottom: 40px;
+        }
+
+        /* --- PROFESSIONAL BREAKDOWN CARDS --- */
+        .breakdown-card {
+            background: #FFFFFF;
+            padding: 22px 15px;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.04);
+            box-shadow: 0 4px 12px rgba(47, 79, 47, 0.03);
+            position: relative;
+        }
+
+        .breakdown-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(47, 79, 47, 0.08);
+            border-color: #C8AA6E;
+        }
+
+        .breakdown-card .card-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            transition: 0.3s;
+        }
+
+        .breakdown-card.incoming .card-icon { background: #E8F5E9; color: #2E7D32; }
+        .breakdown-card.outgoing .card-icon { background: #FFF3E0; color: #E65100; }
+        .breakdown-card.special .card-icon { background: #F3E5F5; color: #7B1FA2; }
+
+        .breakdown-card h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin: 0 0 8px 0;
+            font-weight: 700;
+        }
+
+        .breakdown-card .pax-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #C8AA6E;
+            margin-bottom: 4px;
+        }
+
+        .breakdown-card .number {
+            font-size: 1.8rem;
+            color: #2F4F2F;
+            font-weight: 800;
+            margin: 0;
         }
 
         /* Responsive Fixes */
         @media (max-width: 1024px) {
-            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
-            .breakdown-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+            .breakdown-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
             .charts-grid { grid-template-columns: 1fr; }
             .chart-card-wide { grid-column: span 1; }
-            .main-content { padding: 30px; }
         }
 
         @media (max-width: 768px) {
-            .main-content { margin-left: 0; padding: 20px; }
             .dashboard-grid { grid-template-columns: 1fr; }
-            .breakdown-grid { grid-template-columns: repeat(2, 1fr); }
-            .charts-grid { grid-template-columns: 1fr; }
-            h1.page-title { font-size: 2.2rem; }
+            .breakdown-grid { grid-template-columns: 1fr; }
+            .section-header { font-size: 1.3rem; justify-content: center; padding-left: 0; }
+            .section-header::before { display: none; }
         }
 
         @media print {
@@ -303,6 +360,9 @@ $inc_fw = getSum($conn, 'fw_pax', "trip_type='Incoming'");
 $out_gw = getSum($conn, 'gw_pax', "trip_type='Outgoing'");
 $out_fw = getSum($conn, 'fw_pax', "trip_type='Outgoing'");
 
+$spec_gw = getSum($conn, 'gw_pax', "trip_type='Special Trip'");
+$spec_fw = getSum($conn, 'fw_pax', "trip_type='Special Trip'");
+
 // --- CHART DATA QUERIES ---
 
 // 1. Daily passenger trend (last 7 days)
@@ -336,19 +396,28 @@ if ($type_res) {
 }
 ?>
 
-    <!-- ROW 1: Corresponds to the 3 boxes in your Figma -->
+    <!-- ROW 1: Summary Cards -->
     <div class="dashboard-grid">
-        <div class="card">
-            <h3>Total Pax (GW)</h3>
-            <div class="number"><?php echo $total_gw; ?></div>
+        <div class="card gw-theme">
+            <div class="card-icon-large"><i class="fa-solid fa-users"></i></div>
+            <div class="card-info">
+                <h3>Total Pax (GW)</h3>
+                <div class="number"><?php echo $total_gw; ?></div>
+            </div>
         </div>
-        <div class="card">
-            <h3>Total Pax (FW)</h3>
-            <div class="number"><?php echo $total_fw; ?></div>
+        <div class="card fw-theme">
+            <div class="card-icon-large"><i class="fa-solid fa-users-viewfinder"></i></div>
+            <div class="card-info">
+                <h3>Total Pax (FW)</h3>
+                <div class="number"><?php echo $total_fw; ?></div>
+            </div>
         </div>
-        <div class="card">
-            <h3>Special Trips</h3>
-            <div class="number"><?php echo $special_trips; ?></div>
+        <div class="card spec-theme">
+            <div class="card-icon-large"><i class="fa-solid fa-star-half-stroke"></i></div>
+            <div class="card-info">
+                <h3>Special Trips</h3>
+                <div class="number"><?php echo $special_trips; ?></div>
+            </div>
         </div>
     </div>
 
@@ -356,21 +425,46 @@ if ($type_res) {
     <div class="section-header">Trip Breakdown</div>
 
     <div class="breakdown-grid">
-        <div class="card">
-            <h3>Incoming (GW)</h3>
+        <!-- Incoming -->
+        <div class="breakdown-card incoming">
+            <div class="card-icon"><i class="fa-solid fa-plane-arrival"></i></div>
+            <h4>Incoming</h4>
+            <div class="pax-label">Garden Wing</div>
             <div class="number"><?php echo $inc_gw; ?></div>
         </div>
-        <div class="card">
-            <h3>Incoming (FW)</h3>
+        <div class="breakdown-card incoming">
+            <div class="card-icon"><i class="fa-solid fa-plane-arrival"></i></div>
+            <h4>Incoming</h4>
+            <div class="pax-label">Forest Wing</div>
             <div class="number"><?php echo $inc_fw; ?></div>
         </div>
-        <div class="card">
-            <h3>Outgoing (GW)</h3>
+
+        <!-- Outgoing -->
+        <div class="breakdown-card outgoing">
+            <div class="card-icon"><i class="fa-solid fa-plane-departure"></i></div>
+            <h4>Outgoing</h4>
+            <div class="pax-label">Garden Wing</div>
             <div class="number"><?php echo $out_gw; ?></div>
         </div>
-        <div class="card">
-            <h3>Outgoing (FW)</h3>
+        <div class="breakdown-card outgoing">
+            <div class="card-icon"><i class="fa-solid fa-plane-departure"></i></div>
+            <h4>Outgoing</h4>
+            <div class="pax-label">Forest Wing</div>
             <div class="number"><?php echo $out_fw; ?></div>
+        </div>
+
+        <!-- Special -->
+        <div class="breakdown-card special">
+            <div class="card-icon"><i class="fa-solid fa-star"></i></div>
+            <h4>Special</h4>
+            <div class="pax-label">Garden Wing</div>
+            <div class="number"><?php echo $spec_gw; ?></div>
+        </div>
+        <div class="breakdown-card special">
+            <div class="card-icon"><i class="fa-solid fa-star"></i></div>
+            <h4>Special</h4>
+            <div class="pax-label">Forest Wing</div>
+            <div class="number"><?php echo $spec_fw; ?></div>
         </div>
     </div>
 

@@ -27,10 +27,40 @@ if (isset($_POST['update_trip'])) {
     }
 }
 
+// --- HANDLE DELETE TRIP ---
+if (isset($_GET['delete_trip'])) {
+    $id = (int)$_GET['delete_trip'];
+    if ($conn->query("DELETE FROM trips WHERE id=$id")) {
+        $edit_message = 'Trip deleted successfully!';
+    }
+    else {
+        $edit_message = 'Error deleting trip: ' . $conn->error;
+        $edit_error = true;
+    }
+}
+
 // --- FETCH DROPDOWNS ---
 $drivers = $conn->query("SELECT * FROM drivers ORDER BY name ASC");
 $vehicles = $conn->query("SELECT * FROM vehicles ORDER BY plate_number ASC");
 $guards = $conn->query("SELECT * FROM guards ORDER BY name ASC");
+
+// --- SEARCH LOGIC ---
+$search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
+$where_clause = "";
+$searched_guard_name = "";
+$searched_guard_sig = "";
+
+if ($search) {
+    $where_clause = " WHERE (d.name LIKE '%$search%' OR v.plate_number LIKE '%$search%' OR t.trip_date LIKE '%$search%' OR t.trip_type LIKE '%$search%') ";
+
+    // Check if searching for a specific guard to show their signature on print
+    $guard_check = $conn->query("SELECT name, signature_file FROM guards WHERE name LIKE '%$search%' LIMIT 1");
+    if ($guard_check && $guard_check->num_rows > 0) {
+        $g_data = $guard_check->fetch_assoc();
+        $searched_guard_name = $g_data['name'];
+        $searched_guard_sig = $g_data['signature_file'];
+    }
+}
 
 // --- PAGINATION LOGIC ---
 $limit = 10;
@@ -39,7 +69,10 @@ if ($page < 1)
     $page = 1;
 $offset = ($page - 1) * $limit;
 
-$total_result = $conn->query("SELECT COUNT(*) as count FROM trips");
+$total_sql = "SELECT COUNT(*) as count FROM trips t 
+              LEFT JOIN drivers d ON t.driver_id = d.id 
+              LEFT JOIN vehicles v ON t.vehicle_id = v.id " . $where_clause;
+$total_result = $conn->query($total_sql);
 $total_row = $total_result->fetch_assoc();
 $total_records = $total_row['count'];
 $total_pages = ceil($total_records / $limit);
@@ -120,6 +153,60 @@ $total_pages = ceil($total_records / $limit);
             color: #fff;
         }
 
+        /* --- SEARCH BAR --- */
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 14px 20px 14px 45px;
+            border-radius: 50px;
+            border: 1.5px solid #e8e0cc;
+            background: #fff;
+            color: #2F4F2F;
+            font-size: 0.9rem;
+            width: 280px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #C8AA6E;
+            box-shadow: 0 8px 25px rgba(200, 170, 110, 0.15);
+            width: 320px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            color: #C8AA6E;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            background: #C8AA6E;
+            color: #1A2D28;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-left: -40px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            z-index: 5;
+        }
+
+        .search-btn:hover {
+            background: #1A2D28;
+            color: #C8AA6E;
+        }
+
 
         /* --- TABLE CARD --- */
         .table-card {
@@ -157,6 +244,17 @@ $total_pages = ceil($total_records / $limit);
             letter-spacing: 1.5px;
             font-weight: 700;
             white-space: nowrap;
+        }
+
+        .col-actions { 
+            width: 140px; 
+            white-space: nowrap;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
 
         td {
@@ -316,6 +414,32 @@ $total_pages = ceil($total_records / $limit);
         .edit-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(47, 79, 47, 0.3);
+            color: #fff;
+        }
+
+        .delete-btn-log {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            margin-left: 5px;
+            text-decoration: none;
+        }
+
+        .delete-btn-log:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
             color: #fff;
         }
 
@@ -488,6 +612,45 @@ $total_pages = ceil($total_records / $limit);
             h1 { font-size: 1.8rem !important; }
         }
 
+        /* --- PRINT SIGNATURE SECTION --- */
+        .print-signature-section {
+            display: none;
+            margin-top: 50px;
+            justify-content: flex-end;
+            padding-right: 50px;
+        }
+
+        @media print {
+            .print-signature-section {
+                display: flex !important;
+            }
+        }
+
+        .signature-box {
+            text-align: center;
+            width: 250px;
+        }
+
+        .signature-img {
+            max-height: 80px;
+            display: block;
+            margin: 0 auto 10px;
+            border-bottom: 2px solid #2F4F2F;
+            padding-bottom: 5px;
+        }
+
+        .signature-label {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            color: #2F4F2F;
+        }
+
+        .signature-sub {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
         /* --- RESPONSIVE --- */
         @media (max-width: 1024px) {
             .main-content { padding: 30px; }
@@ -530,6 +693,13 @@ endif; ?>
             <p><i class="fa-regular fa-calendar"></i>&nbsp; <?php echo date("l, F d, Y"); ?></p>
         </div>
         <div class="header-actions">
+            <!-- Search Form -->
+            <form action="" method="GET" class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" name="search" class="search-input" placeholder="Search driver, plate, or date..." value="<?php echo htmlspecialchars($search); ?>">
+                <button type="submit" class="search-btn">Search</button>
+            </form>
+
             <button onclick="window.print()" class="print-btn">
                 <i class="fa fa-print"></i> Print Report
             </button>
@@ -537,28 +707,30 @@ endif; ?>
     </div>
 
 
-    <div class="table-card">
-        <table>
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Driver</th>
-                    <th>Plate No.</th>
-                    <th>GW Pax</th>
-                    <th>FW Pax</th>
-                    <th>Arrival</th>
-                    <th>Guard</th>
-                    <th class="col-actions">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
+    <div class="table-card" style="overflow-x: auto;">
+        <div style="min-width: 1000px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Driver</th>
+                        <th>Plate No.</th>
+                        <th>GW Pax</th>
+                        <th>FW Pax</th>
+                        <th>Arrival</th>
+                        <th>Guard</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
                 <?php
 $sql = "SELECT t.*, d.name as dname, v.plate_number, g.name as gname 
                         FROM trips t 
                         LEFT JOIN drivers d ON t.driver_id = d.id 
                         LEFT JOIN vehicles v ON t.vehicle_id = v.id 
                         LEFT JOIN guards g ON t.guard_id = g.id
+                        $where_clause
                         ORDER BY t.created_at DESC 
                         LIMIT $limit OFFSET $offset";
 
@@ -591,9 +763,14 @@ if ($res->num_rows > 0) {
                 <td>{$row['arrival_time']}</td>
                 <td>{$row['gname']}</td>
                 <td class='col-actions'>
-                    <button class='edit-btn' onclick='openEditModal({$row['id']}, \"{$row['trip_date']}\", \"{$row['trip_type']}\", {$row['driver_id']}, {$row['vehicle_id']}, {$row['gw_pax']}, {$row['fw_pax']}, \"{$row['arrival_time']}\", {$row['guard_id']})'>
-                        <i class='fa-solid fa-pen-to-square'></i> Edit
-                    </button>
+                    <div class='action-btns'>
+                        <button class='edit-btn' title='Edit Trip' onclick='openEditModal({$row['id']}, \"{$row['trip_date']}\", \"{$row['trip_type']}\", {$row['driver_id']}, {$row['vehicle_id']}, {$row['gw_pax']}, {$row['fw_pax']}, \"{$row['arrival_time']}\", {$row['guard_id']})'>
+                            <i class='fa-solid fa-pen-to-square'></i>
+                        </button>
+                        <a href='#' class='delete-btn-log' title='Delete Trip' onclick='confirmTripDelete(event, {$row['id']})'>
+                            <i class='fa-solid fa-trash'></i>
+                        </a>
+                    </div>
                 </td>
             </tr>";
     }
@@ -609,21 +786,23 @@ else {
 ?>
             </tbody>
         </table>
+    </div>
+</div>
 
         <!-- Pagination -->
         <?php if ($total_pages > 1): ?>
         <div class="pagination-container">
             <div class="records-info">
-                Showing <strong><?php echo $offset + 1; ?>–<?php echo min($offset + $limit, $total_records); ?></strong> of <strong><?php echo $total_records; ?></strong> records
+                Showing <strong><?php echo min($offset + 1, $total_records); ?>–<?php echo min($offset + $limit, $total_records); ?></strong> of <strong><?php echo $total_records; ?></strong> records
             </div>
             <div class="pagination-nav">
-                <a href="?page=<?php echo $page - 1; ?>" class="page-link <?php echo($page <= 1) ? 'disabled' : ''; ?>">
+                <a href="?page=<?php echo $page - 1; ?>&search=<?php echo urlencode($search); ?>" class="page-link <?php echo($page <= 1) ? 'disabled' : ''; ?>">
                     <i class="fa-solid fa-chevron-left"></i> Previous
                 </a>
                 <div class="page-info">
                     <?php echo $page; ?> / <?php echo $total_pages; ?>
                 </div>
-                <a href="?page=<?php echo $page + 1; ?>" class="page-link <?php echo($page >= $total_pages) ? 'disabled' : ''; ?>">
+                <a href="?page=<?php echo $page + 1; ?>&search=<?php echo urlencode($search); ?>" class="page-link <?php echo($page >= $total_pages) ? 'disabled' : ''; ?>">
                     Next <i class="fa-solid fa-chevron-right"></i>
                 </a>
             </div>
@@ -631,6 +810,41 @@ else {
         <?php
 endif; ?>
 
+    </div>
+
+    <!-- Print Only Signature Area -->
+    <div class="print-signature-section">
+        <div class="signature-box">
+             <p class="signature-sub" style="margin-bottom: 40px; text-align: left;">Prepared by:</p>
+             <div id="print-sig-container">
+                 <?php if ($searched_guard_sig): ?>
+                    <img src="../assets/signatures/<?php echo $searched_guard_sig; ?>" class="signature-img" id="print-signature-img">
+                 <?php
+else: ?>
+                    <div style="height: 60px; border-bottom: 2px solid #2F4F2F; margin-bottom: 10px;"></div>
+                 <?php
+endif; ?>
+             </div>
+             <p class="signature-label" id="print-guard-name"><?php echo $searched_guard_name ? htmlspecialchars($searched_guard_name) : "Authorized Personnel"; ?></p>
+             <p class="signature-sub">Guard on Duty</p>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="edit-overlay" id="delete-confirm-modal">
+    <div class="edit-modal" style="max-width: 420px;">
+        <div style="text-align: center; padding: 35px 30px;">
+            <div style="font-size: 3.5rem; color: #e74c3c; margin-bottom: 15px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2 style="color: #1a2d28; margin: 0 0 10px; font-size: 1.5rem; font-weight: 800;">Are you sure?</h2>
+            <p style="color: #777; margin: 0 0 28px; font-size: 0.95rem;">This action is permanent and cannot be undone.</p>
+            <div style="display: flex; gap: 14px;">
+                <button type="button" class="page-link" style="flex: 1; justify-content: center; cursor: pointer;" onclick="document.getElementById('delete-confirm-modal').classList.remove('active')">Cancel</button>
+                <a id="confirm-delete-link" href="#" class="delete-btn-log" style="flex: 1; justify-content: center; margin: 0; padding: 14px;">Delete</a>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -732,6 +946,15 @@ endwhile; ?>
     document.getElementById('editModal').addEventListener('click', function(e) {
         if (e.target === this) closeEditModal();
     });
+
+    // Trip Deletion Prompt
+    function confirmTripDelete(event, id) {
+        event.preventDefault();
+        const deleteModal = document.getElementById('delete-confirm-modal');
+        const confirmLink = document.getElementById('confirm-delete-link');
+        confirmLink.href = 'logs.php?delete_trip=' + id;
+        deleteModal.classList.add('active');
+    }
 
     // Auto-dismiss toast
     const toast = document.getElementById('editToast');

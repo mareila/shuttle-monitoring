@@ -6,7 +6,7 @@ include '../db.php';
 $check = $conn->query("SELECT * FROM admins WHERE username='admin'");
 if ($check->num_rows == 0) {
     $pass = password_hash('admin123', PASSWORD_DEFAULT);
-    $conn->query("INSERT INTO admins (username, password) VALUES ('admin', '$pass')");
+    $conn->query("INSERT INTO admins (username, password, security_key) VALUES ('admin', '$pass', 'JHH2024')");
 }
 // ------------------------------------------------------
 
@@ -25,10 +25,12 @@ if (isset($_POST['login_btn'])) {
             $_SESSION['admin_name'] = $row['username'];
             header("Location: dashboard.php");
             exit();
-        } else {
+        }
+        else {
             $error = "Invalid Password";
         }
-    } else {
+    }
+    else {
         $error = "User not found";
     }
 }
@@ -44,7 +46,7 @@ if (isset($_POST['login_btn'])) {
         body { 
             /* THE BACKGROUND IMAGE SETTINGS */
             background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
-                        url('assets/css/bg.jpg'); /* Change bg.jpg to your filename */
+                        url('../assets/css/bg.jpg'); /* Fixed path to bg.jpg */
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -59,7 +61,7 @@ if (isset($_POST['login_btn'])) {
         }
 
         .login-card { 
-            background: rgba(255, 255, 255, 0.95); /* Slightly transparent white */
+            background: rgba(255, 255, 255, 0.95); /* Reverted to white */
             padding: 40px; 
             border-radius: 15px; 
             width: 380px; 
@@ -69,7 +71,7 @@ if (isset($_POST['login_btn'])) {
         }
 
         .login-card h2 { 
-            color: #1A2D28; /* Forest Green */
+            color: #1A2D28; /* Reverted to Forest Green */
             margin-bottom: 25px; 
             font-size: 24px;
             text-transform: uppercase;
@@ -85,7 +87,7 @@ if (isset($_POST['login_btn'])) {
             display: block;
             margin-bottom: 5px;
             font-weight: 600;
-            color: #333;
+            color: #333; /* Reverted to dark */
             font-size: 14px;
         }
 
@@ -140,6 +142,20 @@ if (isset($_POST['login_btn'])) {
             margin-bottom: 10px;
         }
         
+        .forgot-link {
+            display: block;
+            margin-top: 15px;
+            color: #666; /* Reverted to gray */
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: #1A2D28; /* Forest green on hover */
+            text-decoration: underline;
+        }
+        
     </style>
 </head>
 <body>
@@ -147,10 +163,12 @@ if (isset($_POST['login_btn'])) {
 <div class="login-card">
 
    
-    <!-- Optional: Add a logo inside the card -->
+    <!-- Branding Logo -->
     <img src="../assets/css/logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
     <h2>Admin Login</h2>
-    <?php if(isset($error)) { echo "<span class='error'>$error</span>"; } ?>
+    <?php if (isset($error)) {
+    echo "<span class='error'>$error</span>";
+}?>
     
     <form method="POST" action="">
         <div class="form-group">
@@ -163,6 +181,8 @@ if (isset($_POST['login_btn'])) {
         </div>
         <button type="submit" name="login_btn" style="width:100%;">Login</button>
     </form>
+    
+    <a href="forgot_password.php" class="forgot-link">Forgot Password?</a>
    
 </div>
 

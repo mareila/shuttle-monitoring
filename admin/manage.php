@@ -61,7 +61,13 @@ if (isset($_POST['add_resource'])) {
         $sql = "INSERT INTO vehicles (plate_number) VALUES ('$val1')";
     }
     elseif ($type == 'guard') {
-        $sql = "INSERT INTO guards (name, signature_file) VALUES ('$val1', '$val2')";
+        $sig_filename = '';
+        if (isset($_FILES['sig_file']) && $_FILES['sig_file']['error'] == 0) {
+            $ext = pathinfo($_FILES['sig_file']['name'], PATHINFO_EXTENSION);
+            $sig_filename = 'sig_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
+            move_uploaded_file($_FILES['sig_file']['tmp_name'], "../assets/signatures/" . $sig_filename);
+        }
+        $sql = "INSERT INTO guards (name, signature_file) VALUES ('$val1', '$sig_filename')";
     }
 
     if ($conn->query($sql) === TRUE) {
@@ -121,6 +127,14 @@ if (isset($_SESSION['message'])) {
             padding: 50px 60px;
             min-height: 100vh;
             box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content { margin-left: 0; padding: 40px 20px; }
+            h1.page-title { font-size: 2.2rem; margin-top: 50px; text-align: center; }
+            .manage-grid { grid-template-columns: 1fr; }
+            .resource-card { padding: 30px 25px; }
         }
 
         /* --- PAGE HEADER --- */
@@ -631,7 +645,7 @@ endif; ?>
                     <div class="card-title">
                         <i class="fa-solid fa-circle-plus"></i> Add New Resource
                     </div>
-                    <form method="post">
+                    <form method="post" enctype="multipart/form-data">
                         <div class="form-group">
                             <label>Resource Type</label>
                             <select name="add_type" id="add_type">
@@ -645,8 +659,8 @@ endif; ?>
                             <input type="text" name="value1" placeholder="Enter name or plate number" required>
                         </div>
                         <div class="form-group" id="sig_group" style="display:none;">
-                            <label>Signature File</label>
-                            <input type="text" name="value2" id="sig_input" placeholder="e.g. signature.png">
+                            <label>Signature (Image)</label>
+                            <input type="file" name="sig_file" id="sig_input" accept="image/*">
                         </div>
                         <button type="submit" name="add_resource" class="submit-btn">
                             <i class="fa-solid fa-plus"></i> Add Resource
@@ -734,6 +748,10 @@ if ($guards->num_rows > 0):
                                 <div class="item-info">
                                     <span class="item-number"><?php echo $i++; ?></span>
                                     <span class="item-name"><?php echo htmlspecialchars($row['name']); ?></span>
+                                    <?php if (!empty($row['signature_file'])): ?>
+                                        <span class="badge badge-in" style="font-size: 0.6rem; vertical-align: middle; height: 18px; padding: 0 8px;" title="Signature Uploaded"><i class="fa-solid fa-check"></i> SIG</span>
+                                    <?php
+        endif; ?>
                                 </div>
                                 <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
                             </li>

@@ -11,12 +11,65 @@
         flex-direction: column;
         padding: 20px;
         box-sizing: border-box;
-        z-index: 1000;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        z-index: 2000;
+        box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+        transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .sidebar-logo { text-align: center; margin-bottom: 40px; padding: 20px 10px; }
-    .sidebar-logo img { width: 100%; max-width: 140px; height: auto; display: block; margin: 0 auto; }
+    /* MOBILE TOGGLE BUTTON */
+    .mobile-nav-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+        background: #2F4F2F;
+        color: #C8AA6E;
+        border: none;
+        border-radius: 12px;
+        z-index: 2500;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .mobile-nav-toggle:hover { background: #1A2D28; transform: scale(1.05); }
+
+    /* OVERLAY */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(26, 45, 40, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 1500;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    @media (max-width: 1024px) {
+        .sidebar-container { left: -280px; }
+        .sidebar-container.active { left: 0; }
+        .mobile-nav-toggle { display: flex; }
+        .sidebar-overlay.active { display: block; opacity: 1; }
+    }
+
+    .sidebar-logo { text-align: center; margin-bottom: 10px; padding: 10px 10px; }
+    .sidebar-logo img { 
+        width: 100%; 
+        max-width: 200px; 
+        height: auto; 
+        display: block; 
+        margin: 0 auto; 
+        mix-blend-mode: multiply; 
+        transition: transform 0.3s ease;
+    }
+    .sidebar-logo img:hover { transform: scale(1.05); }
 
     .sidebar-nav { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
 
@@ -62,58 +115,35 @@
     .btn-logout:hover { background-color: #1a331a; }
 </style>
 
-<div class="sidebar-container">
+<button class="mobile-nav-toggle" id="mobileNavToggle">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="sidebar-container" id="sidebarNav">
     <div class="sidebar-logo">
         <?php
-            $folder = basename(dirname($_SERVER['PHP_SELF']));
-            $path = ($folder == 'admin') ? '../' : '';
-        ?>
-        <img src="<?php echo $path; ?>assets/css/logo.png" alt="John Hay Hotels Logo">
+$folder = basename(dirname($_SERVER['PHP_SELF']));
+$path = ($folder == 'admin') ? '../' : '';
+?>
+        <img src="<?php echo $path; ?>assets/css/shuttle-logo.png" alt="Shuttle Monitoring Logo">
     </div>
 
     <div class="sidebar-nav">
         <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
-        <a href="dashboard.php" class="nav-item <?php echo ($current_page == 'dashboard.php') ? 'active' : ''; ?>">
+        <a href="dashboard.php" class="nav-item <?php echo($current_page == 'dashboard.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-house-chimney"></i> DASHBOARD
         </a>
-        <a href="logs.php" class="nav-item <?php echo ($current_page == 'logs.php') ? 'active' : ''; ?>">
+        <a href="logs.php" class="nav-item <?php echo($current_page == 'logs.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-right-to-bracket"></i> LOG
         </a>
-        <a href="manage.php" class="nav-item <?php echo ($current_page == 'manage.php') ? 'active' : ''; ?>">
+        <a href="manage.php" class="nav-item <?php echo($current_page == 'manage.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-sliders"></i> MANAGE
         </a>
     </div>
 
     <div class="sidebar-footer">
         <a href="logout.php" class="btn-logout">LOGOUT</a>
-    </div>
-</div>
-
-<div class="sidebar-container">
-    <!-- 1. Logo at the Top -->
-    <div class="sidebar-logo">
-        <img src="../assets/css/logo.png" alt="John Hay Hotels Logo">
-    </div>
-
-    <!-- 2. Menu Items -->
-    <div class="sidebar-nav">
-        <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
-
-        <a href="dashboard.php" class="nav-item <?php echo ($current_page == 'dashboard.php') ? 'active' : ''; ?>">
-            <i class="fa-solid fa-house-chimney"></i> DASHBOARD
-        </a>
-
-        <a href="logs.php" class="nav-item <?php echo ($current_page == 'logs.php') ? 'active' : ''; ?>">
-            <i class="fa-solid fa-right-to-bracket"></i> LOG
-        </a>
-
-        <a href="manage.php" class="nav-item <?php echo ($current_page == 'manage.php') ? 'active' : ''; ?>">
-            <i class="fa-solid fa-sliders"></i> MANAGE
-        </a>
-    </div>
-
-    <!-- 3. Footer -->
-    <div class="sidebar-footer">
-        <a href="logout.php" class="btn-logout">LOG OUT</a>
     </div>
 </div>

@@ -62,22 +62,26 @@ if (isset($_POST['submit_trip'])) {
 
     /* --- FORM CARD --- */
     .form-card {
-        background: rgba(255, 255, 255, 0.98);
+        background: linear-gradient(145deg, rgba(26, 45, 40, 0.98), rgba(47, 79, 47, 0.98));
+        backdrop-filter: blur(15px);
         width: 100%;
         max-width: 880px;
         border-radius: 24px;
         padding: 0;
-        box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+        box-shadow: 0 40px 100px rgba(0,0,0,0.45);
         position: relative;
         overflow: hidden;
+        border: 1px solid rgba(200, 170, 110, 0.15);
+        color: #E2D7C6; /* Beige/Stone Light text */
     }
 
     .form-card::before {
         content: '';
         position: absolute;
         top: 0; left: 0;
-        width: 100%; height: 5px;
-        background: linear-gradient(90deg, #2F4F2F, #C8AA6E, #2F4F2F);
+        width: 100%; height: 6px;
+        background: linear-gradient(90deg, #1A2D28, #C8AA6E, #1A2D28);
+        z-index: 10;
     }
 
     /* --- FORM HEADER --- */
@@ -85,85 +89,95 @@ if (isset($_POST['submit_trip'])) {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 32px 45px 24px;
-        border-bottom: 1px solid #f0ebd6;
+        padding: 35px 45px 25px;
+        border-bottom: 1px solid rgba(200, 170, 110, 0.1);
     }
 
     .form-header-left {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 20px;
     }
 
     .form-header-left .type-badge {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
+        width: 55px;
+        height: 55px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.4rem;
+        font-size: 1.5rem;
+        background: rgba(200, 170, 110, 0.1);
+        color: #C8AA6E;
+        box-shadow: inset 0 0 15px rgba(200, 170, 110, 0.05);
     }
 
-    .type-badge.incoming { background: rgba(46, 125, 50, 0.1); color: #2e7d32; }
-    .type-badge.outgoing { background: rgba(230, 81, 0, 0.1); color: #e65100; }
-    .type-badge.special { background: rgba(123, 31, 162, 0.1); color: #7b1fa2; }
+    .type-badge.incoming { border: 1px solid rgba(46, 204, 113, 0.3); color: #2ecc71; }
+    .type-badge.outgoing { border: 1px solid rgba(230, 81, 0, 0.3); color: #ff9800; }
+    .type-badge.special { border: 1px solid rgba(155, 89, 182, 0.3); color: #bb86fc; }
 
     .form-header-left h2 {
         font-weight: 800;
-        color: #1e3932;
+        color: #C8AA6E; /* Gold */
         margin: 0;
-        font-size: 1.8rem;
+        font-size: 1.9rem;
+        letter-spacing: -0.5px;
     }
 
     .form-header-left h2 span {
         display: block;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         text-transform: uppercase;
-        letter-spacing: 2px;
-        color: #aaa;
-        font-weight: 700;
-        margin-top: 4px;
+        letter-spacing: 3px;
+        color: rgba(226, 215, 198, 0.6);
+        font-weight: 600;
+        margin-top: 5px;
     }
 
     .back-btn {
         text-decoration: none;
-        color: #2F4F2F;
+        color: #1A2D28;
         font-weight: 700;
-        font-size: 0.82rem;
+        font-size: 0.85rem;
         display: flex;
         align-items: center;
-        gap: 8px;
-        transition: all 0.3s ease;
-        padding: 10px 22px;
+        gap: 10px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        padding: 12px 25px;
         border-radius: 50px;
-        background: #f8f2da;
+        background: #C8AA6E;
         letter-spacing: 1px;
         text-transform: uppercase;
+        box-shadow: 0 4px 15px rgba(200, 170, 110, 0.2);
     }
 
-    .back-btn:hover { background: #2F4F2F; color: #C8AA6E; }
+    .back-btn:hover { 
+        background: #D4B47F; 
+        transform: translateX(-5px);
+        box-shadow: 0 6px 20px rgba(200, 170, 110, 0.3);
+    }
 
     /* --- FORM BODY --- */
     .form-body {
-        padding: 32px 45px 40px;
+        padding: 40px 45px 50px;
     }
 
     /* --- SECTION LABELS --- */
     .section-label {
         grid-column: span 2;
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         text-transform: uppercase;
-        letter-spacing: 2px;
-        color: #C8AA6E;
-        margin-top: 10px;
-        padding-bottom: 10px;
-        padding-left: 14px;
-        border-left: 4px solid #2F4F2F;
+        letter-spacing: 2.5px;
+        color: #D4B47F;
+        margin-top: 15px;
+        padding-bottom: 12px;
+        padding-left: 18px;
+        border-left: 4px solid #C8AA6E;
         font-weight: 800;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
+        margin-bottom: 10px;
     }
 
     .section-label i { font-size: 0.85rem; }
@@ -172,18 +186,18 @@ if (isset($_POST['submit_trip'])) {
     .form-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 22px;
+        gap: 25px;
     }
 
     .full-width { grid-column: span 2; }
 
     /* --- LABELS & INPUTS --- */
     .form-group label {
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         text-transform: uppercase;
-        letter-spacing: 1.2px;
-        color: #888;
-        margin-bottom: 8px;
+        letter-spacing: 1.5px;
+        color: rgba(226, 215, 198, 0.8);
+        margin-bottom: 10px;
         display: block;
         font-weight: 700;
     }
@@ -191,11 +205,12 @@ if (isset($_POST['submit_trip'])) {
     .form-group input,
     .form-group select {
         width: 100%;
-        padding: 14px 16px;
-        border: 2px solid #eee;
-        border-radius: 12px;
-        font-size: 0.95rem;
-        background: #fafafa;
+        padding: 16px 20px;
+        border: 2px solid rgba(226, 215, 198, 0.1);
+        border-radius: 14px;
+        font-size: 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
         transition: all 0.3s ease;
         box-sizing: border-box;
         font-family: inherit;
@@ -204,23 +219,29 @@ if (isset($_POST['submit_trip'])) {
     .form-group input:focus,
     .form-group select:focus {
         border-color: #C8AA6E;
-        background: #fff;
+        background: rgba(255, 255, 255, 0.08);
         outline: none;
-        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1);
+        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.15);
+    }
+
+    .form-group select option {
+        background: #1A2D28;
+        color: white;
     }
 
     /* --- CLOCK INPUT --- */
     #realTimeClock {
-        background: linear-gradient(135deg, #2F4F2F, #1A2D28);
-        color: #C8AA6E;
+        background: linear-gradient(135deg, rgba(200, 170, 110, 0.1), rgba(200, 170, 110, 0.05));
+        color: #D4B47F;
         font-family: 'Courier New', Courier, monospace;
-        letter-spacing: 4px;
+        letter-spacing: 5px;
         text-align: center;
-        font-size: 1.5rem;
-        border: none;
-        border-radius: 14px;
+        font-size: 1.8rem;
+        border: 2px solid rgba(200, 170, 110, 0.2);
+        border-radius: 16px;
         font-weight: 700;
-        padding: 18px;
+        padding: 22px;
+        text-shadow: 0 0 10px rgba(212, 180, 127, 0.3);
     }
 
     #realTimeClock:focus { box-shadow: none; }
@@ -229,50 +250,48 @@ if (isset($_POST['submit_trip'])) {
     .pax-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 22px;
+        gap: 25px;
         grid-column: span 2;
     }
 
     .pax-card {
-        background: #fdfbf4;
-        border: 2px solid #f0ebd6;
-        border-radius: 14px;
-        padding: 18px 20px;
+        background: rgba(47, 79, 47, 0.3);
+        border: 2px solid rgba(200, 170, 110, 0.1);
+        border-radius: 18px;
+        padding: 22px 25px;
         text-align: center;
         transition: all 0.3s ease;
     }
 
-    .pax-card:hover {
-        border-color: #C8AA6E;
-    }
+    .pax-card:hover { border-color: rgba(200, 170, 110, 0.4); background: rgba(47, 79, 47, 0.4); transform: translateY(-3px); }
 
     .pax-card label {
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         text-transform: uppercase;
         letter-spacing: 1.2px;
-        color: #888;
+        color: rgba(226, 215, 198, 0.7);
         font-weight: 700;
         display: block;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
     .pax-card .pax-icon {
-        font-size: 1.2rem;
+        font-size: 1.4rem;
         color: #C8AA6E;
-        margin-bottom: 6px;
+        margin-bottom: 10px;
     }
 
     .pax-card input {
         width: 100%;
-        padding: 12px;
-        border: 2px solid #eee;
-        border-radius: 10px;
-        font-size: 1.3rem;
+        padding: 14px;
+        border: 2px solid rgba(226, 215, 198, 0.1);
+        border-radius: 12px;
+        font-size: 1.5rem;
         text-align: center;
-        background: #fff;
+        background: rgba(0, 0, 0, 0.2);
         box-sizing: border-box;
         font-weight: 700;
-        color: #2F4F2F;
+        color: #fff;
         transition: all 0.3s ease;
         font-family: inherit;
     }
@@ -280,17 +299,17 @@ if (isset($_POST['submit_trip'])) {
     .pax-card input:focus {
         border-color: #C8AA6E;
         outline: none;
-        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1);
+        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.15);
     }
 
     /* --- SIGNATURE --- */
     .signature-container {
         text-align: center;
-        padding: 20px;
-        background: #fdfbf4;
-        border-radius: 14px;
-        border: 2px dashed #e0d9c4;
-        min-height: 100px;
+        padding: 25px;
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 18px;
+        border: 2px dashed rgba(200, 170, 110, 0.3);
+        min-height: 120px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -301,43 +320,44 @@ if (isset($_POST['submit_trip'])) {
     .signature-container:hover { border-color: #C8AA6E; }
 
     .signature-container label {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         text-transform: uppercase;
         letter-spacing: 1.5px;
-        color: #aaa;
+        color: rgba(226, 215, 198, 0.5);
         font-weight: 700;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
-    #sig-preview { max-height: 80px; display: none; }
+    #sig-preview { max-height: 80px; display: none; filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(10deg); }
 
     /* --- SUBMIT BUTTON --- */
     .submit-btn {
-        background: linear-gradient(135deg, #2F4F2F, #1A2D28);
-        color: #C8AA6E;
-        font-weight: 700;
-        padding: 18px 60px;
+        background: linear-gradient(135deg, #C8AA6E, #D4B47F);
+        color: #1A2D28;
+        font-weight: 800;
+        padding: 20px 70px;
         border: none;
-        border-radius: 50px;
+        border-radius: 60px;
         cursor: pointer;
         width: auto;
         min-width: 280px;
-        font-size: 1.05rem;
+        font-size: 1.1rem;
         text-transform: uppercase;
-        letter-spacing: 2px;
+        letter-spacing: 3px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        margin: 30px auto 0;
-        transition: all 0.3s ease;
-        box-shadow: 0 8px 25px rgba(47, 79, 47, 0.25);
+        gap: 15px;
+        margin: 40px auto 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
 
     .submit-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 35px rgba(47, 79, 47, 0.35);
-        color: #fff;
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 40px rgba(200, 170, 110, 0.4);
+        background: #fff;
+        color: #1A2D28;
     }
 
     /* --- SUCCESS MODAL --- */
