@@ -682,7 +682,7 @@ endif; ?>
     
     <div class="print-only-header">
          <img src="../assets/css/logo.png" alt="John Hay Hotels Logo" style="max-width: 200px; height: auto; margin-bottom: 15px;">
-        <h2 style="margin:0; color:#2F4F2F;">JOHN HAY HOTELS</h2>
+       <!-- <h2 style="margin:0; color:#2F4F2F;">JOHN HAY HOTELS</h2> -->
         <h3 style="margin:5px 0; font-weight:normal;">SHUTTLE SERVICE MONITORING REPORT</h3>
         <p style="font-size:0.9rem; color:#666;">Report Generated on: <?php echo date("F d, Y - h:i A"); ?></p>
     </div>

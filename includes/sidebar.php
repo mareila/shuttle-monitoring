@@ -62,7 +62,7 @@
     .sidebar-logo { text-align: center; margin-bottom: 10px; padding: 10px 10px; }
     .sidebar-logo img { 
         width: 100%; 
-        max-width: 200px; 
+        max-width: 300px; 
         height: auto; 
         display: block; 
         margin: 0 auto; 
@@ -105,7 +105,7 @@
     .sidebar-footer { margin-top: auto; padding-bottom: 20px; }
     .btn-logout {
         display: block; width: 100%;
-        background-color: #2F4F2F; color: #fb6c6cff;
+        background-color: #2F4F2F; color: white;
         text-align: center; padding: 15px 0;
         border-radius: 10px; text-decoration: none;
         font-family: 'Segoe UI', sans-serif;
@@ -127,7 +127,7 @@
 $folder = basename(dirname($_SERVER['PHP_SELF']));
 $path = ($folder == 'admin') ? '../' : '';
 ?>
-        <img src="<?php echo $path; ?>assets/css/shuttle-logo.png" alt="Shuttle Monitoring Logo">
+        <img src="<?php echo $path; ?>assets/css/shuttle-service-logo.png" alt="Shuttle Monitoring Logo">
     </div>
 
     <div class="sidebar-nav">
@@ -144,6 +144,6 @@ $path = ($folder == 'admin') ? '../' : '';
     </div>
 
     <div class="sidebar-footer">
-        <a href="logout.php" class="btn-logout">LOGOUT</a>
+        <a href="logout.php" class="btn-logout">LOG OUT</a>
     </div>
 </div>

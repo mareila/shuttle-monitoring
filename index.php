@@ -4,10 +4,14 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-    /* --- CRISP DESIGN: LOGO RESTORED & NO BLUR --- */
+    /* --- PREMIUM HOTEL AESTHETIC --- */
     
     body {
-        background-color: #5C6E6A; /* Solid Muted Forest Green */
+        background: linear-gradient(rgba(26, 57, 50, 0.88), rgba(20, 40, 35, 0.88)), 
+                    url('assets/css/bg.jpg'); 
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -16,11 +20,12 @@
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* FIXED HEADER: Solid background, No blur, Restored Logo Layout */
+    /* HEADER: Seamless integration with header.php */
     nav {
-        background: #1A2D28 !important; /* Solid dark green */
-        border-bottom: 3px solid #C5A059 !important; /* Gold accent */
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        background: rgba(26, 45, 40, 0.95) !important; 
+        backdrop-filter: blur(10px);
+        border-bottom: 3px solid #C8AA6E !important; 
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
         height: 90px !important;
         display: flex !important;
         justify-content: space-between !important;
@@ -29,6 +34,7 @@
         position: sticky;
         top: 0;
         z-index: 1000;
+        transition: all 0.3s ease;
     }
 
     /* Styles to ensure the logo from header.php displays correctly */
@@ -43,26 +49,25 @@
         height: 60px !important;
         width: auto !important;
         display: block !important;
+        transition: transform 0.3s ease;
     }
-
-    .brand-name {
-        color: #FFFFFF;
-        font-family: 'Playfair Display', serif;
-        font-size: 1.4rem;
-        font-weight: bold;
+    
+    .nav-brand:hover .header-logo {
+        transform: scale(1.05);
     }
 
     .nav-links a {
-        color: #FFFFFF !important;
+        color: rgba(255, 255, 255, 0.8) !important;
         text-decoration: none;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 1.5px;
         font-size: 0.9rem;
         margin-left: 20px;
+        transition: color 0.3s;
     }
 
-    .nav-links a:hover { color: #C5A059 !important; }
+    .nav-links a:hover { color: #C8AA6E !important; }
 
     /* Main Container */
     .landing-wrapper {
@@ -70,81 +75,122 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 40px 20px;
+        padding: 60px 20px;
     }
 
     .main-card {
         background: transparent; 
         width: 100%;
-        max-width: 1000px;
+        max-width: 1100px;
         text-align: center;
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .main-card h1 {
         font-family: 'Playfair Display', serif;
-        color: #ffffff;
-        font-size: 3.5rem;
+        color: #C8AA6E;
+        font-size: 3.8rem;
         margin-bottom: 20px;
-        font-weight: 700;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 2px;
+        text-shadow: 0 4px 15px rgba(0,0,0,0.4);
     }
 
     .main-card p {
-        color: rgba(255, 255, 255, 0.9);
+        color: #E2D7C6;
         margin: 0 auto 60px auto;
-        font-size: 1.2rem;
-        line-height: 1.6;
+        font-size: 1.25rem;
+        line-height: 1.8;
         max-width: 850px;
+        font-weight: 300;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
 
     .options-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 40px;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 35px;
+        padding: 0 20px;
     }
 
-    /* ACTION CARDS: Solid, Dark, No Blur */
+    /* ACTION CARDS: Glassmorphism & Hover Effects */
     .action-card {
         display: block;
         text-decoration: none;
-        background: #263431ff; /* Solid dark slate */
-        padding: 60px 30px;
-        border-radius: 30px;
-        border: none;
-        border-bottom: 6px solid #C5A059;
-        transition: all 0.3s ease;
+        background: linear-gradient(145deg, rgba(26, 45, 40, 0.9), rgba(47, 79, 47, 0.9));
+        backdrop-filter: blur(15px);
+        padding: 50px 30px;
+        border-radius: 24px;
+        border: 1px solid rgba(200, 170, 110, 0.15);
+        border-bottom: 5px solid #C8AA6E;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         position: relative;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        overflow: hidden;
+    }
+
+    /* Shimmer effect inside card */
+    .action-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 50%; height: 100%;
+        background: linear-gradient(to right, transparent, rgba(200, 170, 110, 0.05), transparent);
+        transform: skewX(-20deg);
+        transition: 0.6s;
     }
 
     .action-card:hover {
-        transform: translateY(-10px);
-        background: #45534f;
-        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        transform: translateY(-12px);
+        border-color: rgba(200, 170, 110, 0.4);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        background: linear-gradient(145deg, rgba(36, 55, 50, 0.95), rgba(57, 89, 57, 0.95));
+    }
+
+    .action-card:hover::after {
+        left: 150%;
     }
 
     .icon-box {
-        font-size: 4rem;
-        margin-bottom: 30px;
-        color: #C5A059;
-        transition: 0.3s;
+        font-size: 3.5rem;
+        margin-bottom: 25px;
+        color: #C8AA6E;
+        transition: 0.4s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .action-card:hover .icon-box {
+        transform: scale(1.15);
+        color: #E2D7C6;
+        text-shadow: 0 0 20px rgba(200, 170, 110, 0.3);
     }
 
     .card-title {
         display: block;
         font-family: 'Playfair Display', serif;
-        font-size: 2rem;
+        font-size: 1.8rem;
         font-weight: 700;
         color: #ffffff;
+        letter-spacing: 1px;
     }
 
     /* Footer */
     footer {
-        background: rgba(0,0,0,0.3) !important;
-        color: rgba(255,255,255,0.5);
+        background: rgba(26, 45, 40, 0.95) !important;
+        backdrop-filter: blur(10px) !important;
+        border-top: 1px solid rgba(200, 170, 110, 0.1) !important;
+        color: rgba(226, 215, 198, 0.6) !important;
         padding: 25px !important;
-        border: none !important;
         text-align: center;
+        margin-top: auto;
     }
 </style>
 
