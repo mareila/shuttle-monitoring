@@ -34,7 +34,7 @@ if (isset($_POST['submit_trip'])) {
 ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
 <style>
     /* --- PREMIUM HOTEL AESTHETIC --- */
@@ -61,19 +61,21 @@ if (isset($_POST['submit_trip'])) {
         padding: 60px 20px;
     }
 
-    /* --- FORM CARD --- */
+    /* --- FORM CARD (FROSTED GLASS) --- */
     .form-card {
-        background: linear-gradient(145deg, rgba(26, 45, 40, 0.90), rgba(20, 35, 30, 0.95)) !important; /* Deep Forest Green */
-        backdrop-filter: blur(25px) !important;
-        -webkit-backdrop-filter: blur(25px) !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        backdrop-filter: blur(40px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
         width: 100%;
         max-width: 900px;
         border-radius: 24px;
         padding: 0;
-        box-shadow: 0 40px 100px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(200, 170, 110, 0.15); /* Subtle gold inner glow */
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         position: relative;
         overflow: hidden;
-        border: 1px solid rgba(200, 170, 110, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.15);
         color: #E2D7C6;
         animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         opacity: 0;
@@ -88,10 +90,9 @@ if (isset($_POST['submit_trip'])) {
         content: '';
         position: absolute;
         top: 0; left: 0;
-        width: 100%; height: 6px;
-        background: linear-gradient(90deg, #1A2D28, #C8AA6E, #1A2D28);
+        width: 100%; height: 4px;
+        background: linear-gradient(90deg, transparent, rgba(200, 170, 110, 0.6), transparent);
         z-index: 10;
-        opacity: 0.8;
     }
 
     /* --- FORM HEADER --- */
@@ -100,8 +101,8 @@ if (isset($_POST['submit_trip'])) {
         justify-content: space-between;
         align-items: center;
         padding: 40px 50px 30px;
-        border-bottom: 1px solid rgba(200, 170, 110, 0.15);
-        background: transparent !important; /* Ensure header doesn't hide glass */
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03) !important;
     }
 
     .form-header-left {
@@ -118,16 +119,16 @@ if (isset($_POST['submit_trip'])) {
         align-items: center;
         justify-content: center;
         font-size: 1.6rem;
-        background: linear-gradient(135deg, rgba(200, 170, 110, 0.2), rgba(200, 170, 110, 0.05));
+        background: rgba(255, 255, 255, 0.08);
         color: #C8AA6E;
-        box-shadow: inset 0 0 20px rgba(200, 170, 110, 0.05), 0 10px 20px rgba(0,0,0,0.2);
-        border: 1px solid rgba(200, 170, 110, 0.3);
-        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(10px);
     }
 
-    .type-badge.incoming { border-color: rgba(46, 204, 113, 0.4); color: #2ecc71; background: rgba(46, 204, 113, 0.1); }
-    .type-badge.outgoing { border-color: rgba(230, 81, 0, 0.4); color: #ff9800; background: rgba(230, 81, 0, 0.1); }
-    .type-badge.special { border-color: rgba(155, 89, 182, 0.4); color: #bb86fc; background: rgba(155, 89, 182, 0.1); }
+    .type-badge.incoming { border-color: rgba(46, 204, 113, 0.25); color: #2ecc71; background: rgba(46, 204, 113, 0.08); }
+    .type-badge.outgoing { border-color: rgba(230, 81, 0, 0.25); color: #ff9800; background: rgba(230, 81, 0, 0.08); }
+    .type-badge.special { border-color: rgba(155, 89, 182, 0.25); color: #bb86fc; background: rgba(155, 89, 182, 0.08); }
 
     .form-header-left h2 {
         font-weight: 800;
@@ -159,16 +160,16 @@ if (isset($_POST['submit_trip'])) {
         transition: all 0.3s ease;
         padding: 12px 24px;
         border-radius: 50px;
-        background: rgba(0,0,0,0.2);
-        backdrop-filter: blur(5px);
-        border: 1px solid rgba(200, 170, 110, 0.3);
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         letter-spacing: 1px;
         text-transform: uppercase;
     }
 
     .back-btn:hover { 
-        background: rgba(200, 170, 110, 0.1);
-        border-color: #C8AA6E;
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(200, 170, 110, 0.5);
         color: #C8AA6E;
         transform: translateX(-3px);
     }
@@ -188,7 +189,7 @@ if (isset($_POST['submit_trip'])) {
         margin-top: 20px;
         padding-bottom: 12px;
         padding-left: 0;
-        border-bottom: 1px solid rgba(200, 170, 110, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         font-weight: 800;
         display: flex;
         align-items: center;
@@ -222,29 +223,31 @@ if (isset($_POST['submit_trip'])) {
     .form-group select {
         width: 100%;
         padding: 16px 20px;
-        border: 2px solid rgba(200, 170, 110, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 14px;
         font-size: 1rem;
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         color: #fff;
         transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         box-sizing: border-box;
         font-family: inherit;
-        box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     .form-group input:hover,
     .form-group select:hover {
-        border-color: rgba(200, 170, 110, 0.4);
-        background: rgba(0, 0, 0, 0.3);
+        border-color: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.09);
     }
 
     .form-group input:focus,
     .form-group select:focus {
-        border-color: #C8AA6E;
-        background: rgba(0, 0, 0, 0.4);
+        border-color: rgba(200, 170, 110, 0.5);
+        background: rgba(255, 255, 255, 0.1);
         outline: none;
-        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.15), inset 0 2px 5px rgba(0,0,0,0.2);
+        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1), inset 0 1px 0 rgba(255,255,255,0.08);
         transform: translateY(-2px);
     }
 
@@ -256,21 +259,23 @@ if (isset($_POST['submit_trip'])) {
 
     /* --- CLOCK INPUT --- */
     #realTimeClock {
-        background: linear-gradient(135deg, rgba(200, 170, 110, 0.15), rgba(0, 0, 0, 0.3));
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
         color: #C8AA6E;
         font-family: 'Courier New', Courier, monospace;
         letter-spacing: 5px;
         text-align: center;
         font-size: 2rem;
-        border: 2px solid rgba(200, 170, 110, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 16px;
         font-weight: 800;
         padding: 24px;
-        text-shadow: 0 0 15px rgba(200, 170, 110, 0.4);
-        box-shadow: inset 0 5px 15px rgba(0,0,0,0.3);
+        text-shadow: 0 0 15px rgba(200, 170, 110, 0.3);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
-    #realTimeClock:focus { box-shadow: inset 0 5px 15px rgba(0,0,0,0.3); transform: none; }
+    #realTimeClock:focus { box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); transform: none; }
 
     /* --- PAX INPUT GROUP --- */
     .pax-row {
@@ -281,27 +286,30 @@ if (isset($_POST['submit_trip'])) {
     }
 
     .pax-card {
-        background: linear-gradient(145deg, rgba(47, 79, 47, 0.2), rgba(26, 45, 40, 0.4));
-        border: 2px solid rgba(200, 170, 110, 0.15);
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 20px;
         padding: 25px;
         text-align: center;
         transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
         overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     }
 
     .pax-card::after {
         content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
-        background: linear-gradient(to right, transparent, rgba(200, 170, 110, 0.05), transparent);
+        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.04), transparent);
         transform: skewX(-25deg); transition: 0.5s;
     }
 
     .pax-card:hover { 
-        border-color: #C8AA6E; 
-        background: linear-gradient(145deg, rgba(47, 79, 47, 0.3), rgba(26, 45, 40, 0.5)); 
+        border-color: rgba(200, 170, 110, 0.35); 
+        background: rgba(255, 255, 255, 0.1); 
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.12);
     }
     .pax-card:hover::after { left: 150%; }
 
@@ -325,33 +333,36 @@ if (isset($_POST['submit_trip'])) {
     .pax-card input {
         width: 100%;
         padding: 16px;
-        border: 2px solid rgba(226, 215, 198, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 14px;
         font-size: 1.8rem;
         text-align: center;
-        background: rgba(0, 0, 0, 0.3);
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(8px);
         box-sizing: border-box;
         font-weight: 800;
         color: #fff;
         transition: all 0.3s ease;
         font-family: inherit;
-        box-shadow: inset 0 3px 8px rgba(0,0,0,0.2);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     .pax-card input:focus {
-        border-color: #C8AA6E;
-        background: rgba(0, 0, 0, 0.5);
+        border-color: rgba(200, 170, 110, 0.45);
+        background: rgba(255, 255, 255, 0.08);
         outline: none;
-        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.15), inset 0 3px 8px rgba(0,0,0,0.3);
+        box-shadow: 0 0 0 4px rgba(200, 170, 110, 0.1), inset 0 1px 0 rgba(255,255,255,0.08);
     }
 
     /* --- SIGNATURE --- */
     .signature-container {
         text-align: center;
         padding: 30px;
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
         border-radius: 20px;
-        border: 2px dashed rgba(200, 170, 110, 0.4);
+        border: 1px dashed rgba(255, 255, 255, 0.15);
         min-height: 140px;
         display: flex;
         flex-direction: column;
@@ -359,11 +370,12 @@ if (isset($_POST['submit_trip'])) {
         justify-content: center;
         transition: all 0.4s ease;
         position: relative;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     .signature-container:hover { 
-        border-color: #C8AA6E;
-        background: rgba(0, 0, 0, 0.3);
+        border-color: rgba(200, 170, 110, 0.4);
+        background: rgba(255, 255, 255, 0.07);
         border-style: solid;
     }
 
@@ -387,11 +399,13 @@ if (isset($_POST['submit_trip'])) {
 
     /* --- SUBMIT BUTTON --- */
     .submit-btn {
-        background: linear-gradient(135deg, #C8AA6E, #d4af37);
-        color: #1A2D28;
+        background: rgba(200, 170, 110, 0.18);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        color: #C8AA6E;
         font-weight: 800;
         padding: 22px 70px;
-        border: none;
+        border: 1px solid rgba(200, 170, 110, 0.35);
         border-radius: 60px;
         cursor: pointer;
         width: auto;
@@ -405,37 +419,41 @@ if (isset($_POST['submit_trip'])) {
         gap: 15px;
         margin: 50px auto 10px;
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.1);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
         position: relative;
         overflow: hidden;
     }
 
     .submit-btn::after {
         content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
-        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4), transparent);
+        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.15), transparent);
         transform: skewX(-25deg); transition: 0.5s;
     }
 
     .submit-btn:hover {
         transform: translateY(-5px) scale(1.03);
-        box-shadow: 0 20px 40px rgba(200, 170, 110, 0.5);
-        background: #fff;
-        color: #1A2D28;
+        background: rgba(200, 170, 110, 0.3);
+        border-color: rgba(200, 170, 110, 0.6);
+        color: #fff;
+        box-shadow: 0 20px 40px rgba(200, 170, 110, 0.2), inset 0 1px 0 rgba(255,255,255,0.15);
     }
 
     .submit-btn:hover::after { left: 150%; transition: 0.7s; }
 
-    /* --- SUCCESS MODAL --- */
+    /* --- SUCCESS MODAL (FROSTED GLASS) --- */
     .success-overlay {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(26, 45, 40, 0.9);
-        backdrop-filter: blur(15px);
+        background: rgba(10, 20, 16, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
         display: none; justify-content: center; align-items: center;
         z-index: 9999;
     }
 
     .success-card {
-        background: white;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(40px) saturate(180%);
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
         padding: 55px 50px;
         border-radius: 28px;
         text-align: center;
@@ -444,12 +462,13 @@ if (isset($_POST['submit_trip'])) {
         position: relative;
         overflow: hidden;
         animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+        box-shadow: 0 40px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+        border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .success-card::before {
-        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
-        background: linear-gradient(90deg, #2ecc71, #27ae60);
+        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+        background: linear-gradient(90deg, transparent, rgba(46, 204, 113, 0.6), transparent);
     }
 
     @keyframes popIn { 
@@ -460,7 +479,9 @@ if (isset($_POST['submit_trip'])) {
     .success-icon {
         width: 90px; height: 90px;
         border-radius: 50%;
-        background: rgba(46, 204, 113, 0.15);
+        background: rgba(46, 204, 113, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(46, 204, 113, 0.2);
         display: flex; align-items: center; justify-content: center;
         margin: 0 auto 25px;
         animation: pulseHeart 2s infinite;
@@ -469,9 +490,9 @@ if (isset($_POST['submit_trip'])) {
     @keyframes pulseHeart { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
     .success-icon i { font-size: 3rem; color: #2ecc71; }
-    .success-card h2 { color: #1e3932; font-size: 2rem; margin: 0 0 12px; font-weight: 800; }
-    .success-card p { color: #666; font-size: 1.05rem; line-height: 1.6; margin: 0; }
-    .success-timer { margin-top: 30px; color: #aaa; font-size: 0.85rem; letter-spacing: 1px; }
+    .success-card h2 { color: #E2D7C6; font-size: 2.8rem; margin: 0 0 12px; font-family: 'Great Vibes', cursive; font-weight: 400; }
+    .success-card p { color: rgba(226, 215, 198, 0.7); font-size: 1.05rem; line-height: 1.6; margin: 0; }
+    .success-timer { margin-top: 30px; color: rgba(226, 215, 198, 0.5); font-size: 0.85rem; letter-spacing: 1px; }
     .success-timer span { color: #2ecc71; font-weight: 800; font-size: 1rem; }
 
     /* --- RESPONSIVE --- */
@@ -559,7 +580,18 @@ while ($row = $res->fetch_assoc()) {
                     
                     <div class="form-group">
                         <label>Departure (From)</label>
-                        <input type="time" name="time_from" required>
+                        <select name="time_from" required>
+                            <option value="">— Select Departure Time —</option>
+                            <option value="06:20">6:20 AM</option>
+                            <option value="06:30">6:30 AM</option>
+                            <option value="07:20">7:20 AM</option>
+                            <option value="07:30">7:30 AM</option>
+                            <option value="09:30">9:30 AM - Guest Shuttle</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="12:30">12:30 PM</option>
+                            <option value="14:20">2:20 PM</option>
+                            <option value="22:30">10:30 PM - Guest Shuttle</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Expected Arrival (To)</label>
@@ -592,7 +624,7 @@ while ($row = $res->fetch_assoc()) {
 
                     <div class="full-width form-group">
                         <label>Guard on Duty</label>
-                        <select name="guard_id" id="guardSelect" required onchange="showSignature(this)">
+                        <select name="guard_id" id="guardSelect" required>
                             <option value="" data-sig="">— Select Guard Name —</option>
                             <?php
 $res = $conn->query("SELECT * FROM guards ORDER BY name ASC");
@@ -601,11 +633,6 @@ while ($row = $res->fetch_assoc()) {
 }
 ?>
                         </select>
-                        <div class="signature-container" style="margin-top: 15px;">
-                            <label><i class="fa-solid fa-signature"></i>&nbsp; Guard's Signature</label>
-                            <img id="sig-preview" src="" alt="Signature Preview">
-                            <small id="sig-placeholder" style="color: #bbb;">Select a guard to view signature</small>
-                        </div>
                     </div>
 
                     <div class="full-width">
@@ -628,21 +655,7 @@ while ($row = $res->fetch_assoc()) {
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Signature Preview
-    function showSignature(select) {
-        var option = select.options[select.selectedIndex];
-        var sigFile = option.getAttribute('data-sig');
-        var img = document.getElementById('sig-preview');
-        var placeholder = document.getElementById('sig-placeholder');
-        if (sigFile && sigFile !== "") {
-            img.src = "assets/signatures/" + sigFile; 
-            img.style.display = "block";
-            placeholder.style.display = "none";
-        } else {
-            img.style.display = "none";
-            placeholder.style.display = "block";
-        }
-    }
+
 
     // Auto-Redirect after successful submission
     <?php if ($submission_success): ?>

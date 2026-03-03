@@ -127,7 +127,7 @@
 $folder = basename(dirname($_SERVER['PHP_SELF']));
 $path = ($folder == 'admin') ? '../' : '';
 ?>
-        <img src="<?php echo $path; ?>assets/css/shuttle-service-logo.png" alt="Shuttle Monitoring Logo">
+        <img src="<?php echo $path; ?>assets/css/service-logo.png" alt="Shuttle Monitoring Logo">
     </div>
 
     <div class="sidebar-nav">

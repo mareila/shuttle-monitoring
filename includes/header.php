@@ -145,7 +145,7 @@ $path = ($folder == 'admin') ? '../' : '';
     <!-- LOGO AND BRANDING -->
     <a href="<?php echo $path; ?>index.php" class="nav-brand">
         <!-- Make sure logo.png is in your assets/css folder -->
-        <img src="<?php echo $path; ?>assets/css/logo.png" alt="Logo" class="header-logo" style="filter: brightness(1.1) contrast(1.05);">
+        <img src="<?php echo $path; ?>assets/css/logo.png" alt="Logo" class="header-logo">
        
     </a>
 
