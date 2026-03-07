@@ -37,13 +37,6 @@ $path = ($folder == 'admin') ? '../' : '';
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
         }
 
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            text-decoration: none;
-        }
-
         .header-logo {
             height: 60px;
             width: auto;
@@ -145,7 +138,7 @@ $path = ($folder == 'admin') ? '../' : '';
     <!-- LOGO AND BRANDING -->
     <a href="<?php echo $path; ?>index.php" class="nav-brand">
         <!-- Make sure logo.png is in your assets/css folder -->
-        <img src="<?php echo $path; ?>assets/css/logo.png" alt="Logo" class="header-logo">
+        <img src="<?php echo $path; ?>assets/css/icon.png" alt="Logo" class="header-logo">
        
     </a>
 
@@ -153,7 +146,7 @@ $path = ($folder == 'admin') ? '../' : '';
     <div class="nav-links">
         <a href="home.php" class="nav-link">Home</a>
         <!-- Using login.php to ensure they go through authentication -->
-      <!--  <a href="<?php echo $path; ?>admin/login.php" class="nav-link admin-cta">
+      <!--  <a href="<?php echo $path; ?>login.php" class="nav-link admin-cta">
             <i class="fa-solid fa-lock" style="margin-right: 8px;"></i>Admin Panel
         </a> -->
     </div>

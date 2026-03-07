@@ -1,12 +1,22 @@
 <?php
 session_start();
-include '../db.php';
+include 'db.php';
 
+// Redirect to dashboard if already logged in
+if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
+    header("Location: admin/dashboard.php");
+    exit();
+}
 
-$check = $conn->query("SELECT * FROM admins WHERE username='admin'");
+// Display error messages from redirect (like session timeout)
+if (isset($_GET['error'])) {
+    $error = htmlspecialchars($_GET['error']);
+}
+
+$check = $conn->query("SELECT * FROM admins WHERE username='manager'");
 if ($check->num_rows == 0) {
-    $pass = password_hash('admin123', PASSWORD_DEFAULT);
-    $conn->query("INSERT INTO admins (username, password, security_key) VALUES ('admin', '$pass', 'JHH2024')");
+    $pass = password_hash('password123', PASSWORD_DEFAULT);
+    $conn->query("INSERT INTO admins (username, password, security_key) VALUES ('manager', '$pass', 'JHH2024')");
 }
 // ------------------------------------------------------
 
@@ -21,9 +31,11 @@ if (isset($_POST['login_btn'])) {
         $row = $result->fetch_assoc();
         // Verify hashed password
         if (password_verify($password, $row['password'])) {
+            session_regenerate_id(true); // Prevent session fixation
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_name'] = $row['username'];
-            header("Location: dashboard.php");
+            $_SESSION['LAST_ACTIVITY'] = time(); // Set initial activity time
+            header("Location: admin/dashboard.php");
             exit();
         }
         else {
@@ -41,12 +53,12 @@ if (isset($_POST['login_btn'])) {
 <head>
     <meta charset="UTF-8">
     <title>Admin Login - JHH Shuttle</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
     <style>
         body { 
             /* THE BACKGROUND IMAGE SETTINGS */
             background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
-                        url('../assets/css/bg.jpg'); /* Fixed path to bg.jpg */
+                        url('assets/css/bg.jpg'); /* Fixed path to bg.jpg */
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -164,7 +176,7 @@ if (isset($_POST['login_btn'])) {
 
    
     <!-- Branding Logo -->
-    <img src="../assets/css/logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+    <img src="assets/css/logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
     <h2>Admin Login</h2>
     <?php if (isset($error)) {
     echo "<span class='error'>$error</span>";
@@ -182,7 +194,7 @@ if (isset($_POST['login_btn'])) {
         <button type="submit" name="login_btn" style="width:100%;">Login</button>
     </form>
     
-    <a href="forgot_password.php" class="forgot-link">Forgot Password?</a>
+    <a href="admin/forgot_password.php" class="forgot-link">Forgot Password?</a>
    
 </div>
 

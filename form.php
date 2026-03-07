@@ -629,10 +629,21 @@ while ($row = $res->fetch_assoc()) {
                             <?php
 $res = $conn->query("SELECT * FROM guards ORDER BY name ASC");
 while ($row = $res->fetch_assoc()) {
-    echo "<option value='" . $row['id'] . "' data-sig='" . $row['signature_file'] . "'>" . $row['name'] . "</option>";
+    $sig_file = $row['signature_file'];
+    if (!empty($sig_file) && !file_exists('assets/signatures/' . $sig_file)) {
+        $sig_file = ''; // Clear if it doesn't physically exist
+    }
+    echo "<option value='" . $row['id'] . "' data-sig='" . $sig_file . "'>" . $row['name'] . "</option>";
 }
 ?>
                         </select>
+                    </div>
+
+                    <!-- Signature Display -->
+                    <div class="full-width signature-container" id="signatureContainer">
+                        <label>Guard Signature</label>
+                        <img id="sig-preview" src="" alt="Guard Signature">
+                        <span id="no-sig-text" style="color: rgba(226, 215, 198, 0.5); font-style: italic;">No signature available</span>
                     </div>
 
                     <div class="full-width">
@@ -655,7 +666,22 @@ while ($row = $res->fetch_assoc()) {
     setInterval(updateClock, 1000);
     updateClock();
 
+    // Guard Signature Display Logic
+    document.getElementById('guardSelect').addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        const sigFile = option.getAttribute('data-sig');
+        const preview = document.getElementById('sig-preview');
+        const noSigText = document.getElementById('no-sig-text');
 
+        if (sigFile && sigFile.trim() !== '') {
+            preview.src = 'assets/signatures/' + sigFile;
+            preview.style.display = 'block';
+            noSigText.style.display = 'none';
+        } else {
+            preview.style.display = 'none';
+            noSigText.style.display = 'block';
+        }
+    });
 
     // Auto-Redirect after successful submission
     <?php if ($submission_success): ?>

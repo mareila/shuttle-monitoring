@@ -55,7 +55,7 @@ include '../db.php';
         /* --- PREMIUM MAIN CARDS --- */
         .card {
             background: #FFFFFF;
-            padding: 30px 24px;
+            padding: 10px 10px;
             border-radius: 20px;
             text-align: left;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -63,7 +63,7 @@ include '../db.php';
             align-items: center;
             gap: 25px;
             height: auto;
-            min-height: 150px;
+            min-height: 120px;
             position: relative;
             overflow: hidden;
             border: 1px solid rgba(0,0,0,0.05);

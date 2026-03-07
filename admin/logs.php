@@ -230,6 +230,7 @@ $total_pages = ceil($total_records / $limit);
             width: 100%;
             border-collapse: collapse;
             text-align: left;
+            table-layout: fixed; /* Added to force table to fit container */
         }
 
         thead {
@@ -238,30 +239,36 @@ $total_pages = ceil($total_records / $limit);
         }
 
         th {
-            padding: 18px 22px;
+            padding: 14px 10px; /* Reduced padding */
             text-transform: uppercase;
-            font-size: 0.78rem;
-            letter-spacing: 1.5px;
+            font-size: 0.72rem; /* Slightly smaller font */
+            letter-spacing: 1px;
             font-weight: 700;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .col-actions { 
-            width: 140px; 
+            width: 90px; /* Reduced width */
             white-space: nowrap;
+            text-align: center;
         }
 
         .action-btns {
             display: flex;
-            gap: 10px;
+            gap: 6px; /* Reduced gap */
             align-items: center;
+            justify-content: center;
         }
 
         td {
-            padding: 16px 22px;
+            padding: 12px 10px; /* Reduced padding */
             border-bottom: 1px solid #f5f0e0;
             color: #555;
-            font-size: 0.92rem;
+            font-size: 0.85rem; /* Slightly smaller font */
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Zebra Striping */
@@ -286,7 +293,7 @@ $total_pages = ceil($total_records / $limit);
 
         /* --- BADGES --- */
         .badge {
-            padding: 6px 14px;
+            padding: 3px 6px;
             border-radius: 50px;
             font-size: 0.72rem;
             font-weight: 700;
@@ -707,8 +714,8 @@ endif; ?>
     </div>
 
 
-    <div class="table-card" style="overflow-x: auto;">
-        <div style="min-width: 1000px;">
+    <div class="table-card">
+        <div>
             <table>
                 <thead>
                     <tr>
@@ -720,12 +727,13 @@ endif; ?>
                         <th>FW Pax</th>
                         <th>Arrival</th>
                         <th>Guard</th>
+                        <th>Signature</th>
                         <th class="col-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php
-$sql = "SELECT t.*, d.name as dname, v.plate_number, g.name as gname 
+$sql = "SELECT t.*, d.name as dname, v.plate_number, g.name as gname, g.signature_file 
                         FROM trips t 
                         LEFT JOIN drivers d ON t.driver_id = d.id 
                         LEFT JOIN vehicles v ON t.vehicle_id = v.id 
@@ -753,6 +761,13 @@ if ($res->num_rows > 0) {
             $badgeIcon = '<i class="fa-solid fa-star"></i>';
         }
 
+        $sigDisplay = '';
+        if (!empty($row['signature_file']) && file_exists('../assets/signatures/' . $row['signature_file'])) {
+            $sigDisplay = "<img src='../assets/signatures/{$row['signature_file']}' style='max-height: 40px; border-radius: 4px;' alt='Sig'>";
+        } else {
+            $sigDisplay = "<span style='color: #aaa; font-size: 0.8rem; font-style: italic;'>No Signature</span>";
+        }
+
         echo "<tr>
                 <td>{$row['trip_date']}</td>
                 <td><span class='badge $badgeClass'>$badgeIcon {$row['trip_type']}</span></td>
@@ -762,6 +777,7 @@ if ($res->num_rows > 0) {
                 <td>{$row['fw_pax']}</td>
                 <td>{$row['arrival_time']}</td>
                 <td>{$row['gname']}</td>
+                <td style='text-align: center;'>$sigDisplay</td>
                 <td class='col-actions'>
                     <div class='action-btns'>
                         <button class='edit-btn' title='Edit Trip' onclick='openEditModal({$row['id']}, \"{$row['trip_date']}\", \"{$row['trip_type']}\", {$row['driver_id']}, {$row['vehicle_id']}, {$row['gw_pax']}, {$row['fw_pax']}, \"{$row['arrival_time']}\", {$row['guard_id']})'>

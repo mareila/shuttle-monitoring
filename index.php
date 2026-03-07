@@ -196,8 +196,8 @@
 
 <div class="landing-wrapper">
     <div class="main-card">
-        <h1>Shuttle Service Monitoring</h1>
-        <p>Select a transaction type to proceed. Our shuttle service ensures every guest experiences seamless movement across our beautiful estate.</p>
+        <h1>Employee's Shuttle Monitoring</h1>
+        <p>Select a transaction type to proceed.</p>
 
         <div class="options-grid">
             

@@ -104,12 +104,14 @@
 
     .sidebar-footer { margin-top: auto; padding-bottom: 20px; }
     .btn-logout {
-        display: block; width: 100%;
+        display: flex; width: 100%;
+        justify-content: center; align-items: center; gap: 10px;
         background-color: #2F4F2F; color: white;
-        text-align: center; padding: 15px 0;
+        padding: 15px 0;
         border-radius: 10px; text-decoration: none;
         font-family: 'Segoe UI', sans-serif;
-        font-size: 16px; font-weight: 500;
+        font-size: 16px; font-weight: 700;
+        letter-spacing: 1px;
         transition: 0.3s;
     }
     .btn-logout:hover { background-color: #1a331a; }
@@ -144,6 +146,6 @@ $path = ($folder == 'admin') ? '../' : '';
     </div>
 
     <div class="sidebar-footer">
-        <a href="logout.php" class="btn-logout">LOG OUT</a>
+        <a href="logout.php" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> LOG OUT</a>
     </div>
 </div>

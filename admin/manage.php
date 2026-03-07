@@ -65,7 +65,13 @@ if (isset($_POST['add_resource'])) {
         if (isset($_FILES['sig_file']) && $_FILES['sig_file']['error'] == 0) {
             $ext = pathinfo($_FILES['sig_file']['name'], PATHINFO_EXTENSION);
             $sig_filename = 'sig_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
-            move_uploaded_file($_FILES['sig_file']['tmp_name'], "../assets/signatures/" . $sig_filename);
+            
+            $target_dir = "../assets/signatures/";
+            if (!is_dir($target_dir)) {
+                mkdir($target_dir, 0777, true);
+            }
+            
+            move_uploaded_file($_FILES['sig_file']['tmp_name'], $target_dir . $sig_filename);
         }
         $sql = "INSERT INTO guards (name, signature_file) VALUES ('$val1', '$sig_filename')";
     }
@@ -75,6 +81,58 @@ if (isset($_POST['add_resource'])) {
     }
     else {
         $message = "Error: " . $conn->error;
+        $is_error = true;
+    }
+
+    $_SESSION['message'] = $message;
+    $_SESSION['is_error'] = $is_error;
+    header("Location: manage.php");
+    exit();
+}
+
+// C) Bulk CSV Import Logic
+if (isset($_POST['import_csv'])) {
+    $message = "";
+    $is_error = false;
+    $type = $_POST['import_type'];
+    $imported_count = 0;
+
+    if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] == 0) {
+        $filename = $_FILES['csv_file']['tmp_name'];
+        if ($_FILES['csv_file']['size'] > 0) {
+            $file = fopen($filename, "r");
+            
+            // Loop through each row
+            while (($data = fgetcsv($file, 10000, ",")) !== FALSE) {
+                // Assuming Name/Plate is always in the 1st column (index 0)
+                $val = trim($data[0]);
+                
+                if (!empty($val)) {
+                    $valEscaped = mysqli_real_escape_string($conn, $val);
+                    if ($type == 'driver') {
+                        $sql = "INSERT INTO drivers (name) VALUES ('$valEscaped')";
+                    } elseif ($type == 'guard') {
+                        $sql = "INSERT INTO guards (name, signature_file) VALUES ('$valEscaped', '')";
+                    }
+                    
+                    if (isset($sql)) {
+                        if ($conn->query($sql) === TRUE) {
+                            $imported_count++;
+                        }
+                    }
+                }
+            }
+            fclose($file);
+            
+            if ($imported_count > 0) {
+                $message = "Successfully imported $imported_count " . ucfirst($type)."(s)!";
+            } else {
+                $message = "No valid records found in CSV.";
+                $is_error = true;
+            }
+        }
+    } else {
+        $message = "Error uploading CSV file.";
         $is_error = true;
     }
 
@@ -642,8 +700,11 @@ endif; ?>
             <!-- ADD NEW RESOURCE -->
             <div class="card">
                 <div class="card-body">
-                    <div class="card-title">
-                        <i class="fa-solid fa-circle-plus"></i> Add New Resource
+                    <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><i class="fa-solid fa-circle-plus"></i> Add New Resource</div>
+                        <button type="button" class="view-btn" data-modal-target="#bulk-import-modal" style="width: auto; padding: 10px 14px; margin: 0; font-size: 0.85rem; border: 1px solid #f0ebd6;">
+                            <i class="fa-solid fa-file-csv" style="color: #8B7355; margin-right: 6px;"></i> Bulk Import
+                        </button>
                     </div>
                     <form method="post" enctype="multipart/form-data">
                         <div class="form-group">
@@ -662,16 +723,44 @@ endif; ?>
                             <label>Signature (Image)</label>
                             <input type="file" name="sig_file" id="sig_input" accept="image/*">
                         </div>
-                        <button type="submit" name="add_resource" class="submit-btn">
+                        <button type="submit" name="add_resource" class="submit-btn" style="margin-top: 15px;">
                             <i class="fa-solid fa-plus"></i> Add Resource
                         </button>
                     </form>
                 </div>
-            </div>
         </div>
     </div>
 
-    <!-- VIEW MODALS -->
+    <!-- VIEW AND IMPORT MODALS -->
+    <div class="modal" id="bulk-import-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-file-csv"></i> Import</h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Import Type</label>
+                        <select name="import_type" required>
+                            <option value="driver">Drivers</option>
+                            <option value="guard">Guards</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>CSV File (Names in Column A)</label>
+                        <input type="file" name="csv_file" accept=".csv" required style="padding: 11px 16px;">
+                    </div>
+                    <div style="font-size: 0.75rem; color: #888; margin-bottom: 25px;">
+                        <i class="fa-solid fa-circle-info"></i> Upload a .csv file where the <strong>1st column</strong> contains the names you wish to import.
+                    </div>
+                    <button type="submit" name="import_csv" class="submit-btn" style="background: linear-gradient(135deg, #8B7355, #6B5B45);">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload & Import
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="drivers-modal">
         <div class="modal-content">
             <div class="modal-header">

@@ -7,7 +7,6 @@ $error = "";
 
 if (isset($_POST['reset_btn'])) {
     $username = mysqli_real_escape_string($conn, $_POST['username']);
-    $security_key = $_POST['security_key'];
     $new_password = $_POST['new_password'];
     $confirm_password = $_POST['confirm_password'];
 
@@ -15,7 +14,7 @@ if (isset($_POST['reset_btn'])) {
         $error = "Passwords do not match!";
     }
     else {
-        $sql = "SELECT id FROM admins WHERE username = '$username' AND security_key = '$security_key'";
+        $sql = "SELECT id FROM admins WHERE username = '$username'";
         $result = $conn->query($sql);
 
         if ($result->num_rows > 0) {
@@ -29,7 +28,7 @@ if (isset($_POST['reset_btn'])) {
             }
         }
         else {
-            $error = "Invalid Username or Security Key!";
+            $error = "Invalid Username!";
         }
     }
 }
@@ -130,7 +129,7 @@ if (isset($_POST['reset_btn'])) {
         <div class="success-msg">
             <i class="fa-solid fa-circle-check"></i><br>
             Password has been reset successfully!<br>
-            <a href="login.php" style="color: #155724; font-weight:bold; margin-top:10px; display:inline-block;">Go to Login</a>
+            <a href="../login.php" style="color: #155724; font-weight:bold; margin-top:10px; display:inline-block;">Go to Login</a>
         </div>
     <?php
 else: ?>
@@ -139,18 +138,10 @@ else: ?>
         <?php
     endif; ?>
 
-        <div class="security-note">
-            <i class="fa-solid fa-circle-info"></i> <strong>Note:</strong> If you don't know your Security Key, please contact the MIS Manager.
-        </div>
-
         <form method="POST">
             <div class="form-group">
                 <label>Username</label>
                 <input type="text" name="username" placeholder="Enter admin username" required>
-            </div>
-            <div class="form-group">
-                <label>Security Key</label>
-                <input type="password" name="security_key" placeholder="Enter secret security key" required>
             </div>
             <div class="form-group">
                 <label>New Password</label>
@@ -165,7 +156,7 @@ else: ?>
     <?php
 endif; ?>
 
-    <a href="login.php" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
+    <a href="../login.php" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
 </div>
 
 </body>
