@@ -582,15 +582,14 @@ while ($row = $res->fetch_assoc()) {
                         <label>Departure (From)</label>
                         <select name="time_from" required>
                             <option value="">— Select Departure Time —</option>
-                            <option value="06:20">6:20 AM</option>
-                            <option value="06:30">6:30 AM</option>
-                            <option value="07:20">7:20 AM</option>
-                            <option value="07:30">7:30 AM</option>
-                            <option value="09:30">9:30 AM - Guest Shuttle</option>
-                            <option value="10:30">10:30 AM</option>
-                            <option value="12:30">12:30 PM</option>
-                            <option value="14:20">2:20 PM</option>
-                            <option value="22:30">10:30 PM - Guest Shuttle</option>
+                            <?php
+$dep_query = $conn->query("SELECT * FROM departure_times WHERE trip_type='Both' OR trip_type='$type' ORDER BY time_value ASC");
+if ($dep_query && $dep_query->num_rows > 0) {
+    while ($dep = $dep_query->fetch_assoc()) {
+        echo "<option value='" . htmlspecialchars($dep['time_value']) . "'>" . htmlspecialchars($dep['display_label']) . "</option>";
+    }
+}
+?>
                         </select>
                     </div>
                     <div class="form-group">

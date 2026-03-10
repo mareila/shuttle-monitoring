@@ -664,10 +664,15 @@ $total_pages = ceil($total_records / $limit);
         }
 
         @media (max-width: 768px) {
-            .main-content { margin-left: 0; padding: 20px; }
-            .page-header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .main-content { margin-left: 0; padding: 80px 20px 20px 20px; }
+            .page-header { flex-direction: column; gap: 15px; align-items: flex-start; width: 100%; }
+            .header-actions { flex-direction: column; width: 100%; align-items: stretch; }
+            .search-container { width: 100%; }
+            .search-input { width: 100%; box-sizing: border-box; }
+            .search-input:focus { width: 100%; }
+            .print-btn { justify-content: center; width: 100%; }
             h1 { font-size: 2rem !important; }
-            table { font-size: 0.85rem; }
+            table { min-width: 800px; font-size: 0.85rem; }
             th, td { padding: 12px 14px; }
             .pagination-container { flex-direction: column; gap: 12px; }
             .edit-form-grid { grid-template-columns: 1fr; }
@@ -690,8 +695,8 @@ endif; ?>
     <div class="print-only-header">
          <img src="../assets/css/logo.png" alt="John Hay Hotels Logo" style="max-width: 200px; height: auto; margin-bottom: 15px;">
        <!-- <h2 style="margin:0; color:#2F4F2F;">JOHN HAY HOTELS</h2> -->
-        <h3 style="margin:5px 0; font-weight:normal;">SHUTTLE SERVICE MONITORING REPORT</h3>
-        <p style="font-size:0.9rem; color:#666;">Report Generated on: <?php echo date("F d, Y - h:i A"); ?></p>
+        <h3 style="margin:5px 0; font-weight:normal;">SHUTTLE SERVICE MONITORING OF TRIPS</h3>
+      <!--  <p style="font-size:0.9rem; color:#666;">Report Generated on: <?php echo date("F d, Y - h:i A"); ?></p> -->
     </div>
 
     <div class="page-header">
@@ -715,7 +720,7 @@ endif; ?>
 
 
     <div class="table-card">
-        <div>
+        <div style="overflow-x: auto;">
             <table>
                 <thead>
                     <tr>

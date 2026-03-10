@@ -38,6 +38,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $is_error = true;
         }
     }
+    elseif (isset($_GET['delete_departure'])) {
+        $id = (int)$_GET['delete_departure'];
+        if ($conn->query("DELETE FROM departure_times WHERE id=$id")) {
+            $message = "Departure time deleted.";
+        }
+        else {
+            $message = "Error.";
+            $is_error = true;
+        }
+    }
     if (!empty($message)) {
         $_SESSION['message'] = $message;
         $_SESSION['is_error'] = $is_error;
@@ -75,11 +85,52 @@ if (isset($_POST['add_resource'])) {
         }
         $sql = "INSERT INTO guards (name, signature_file) VALUES ('$val1', '$sig_filename')";
     }
+    elseif ($type == 'departure') {
+        $display = mysqli_real_escape_string($conn, $_POST['value2']);
+        $trip_type = mysqli_real_escape_string($conn, $_POST['departure_trip_type'] ?? 'Both');
+        $sql = "INSERT INTO departure_times (time_value, display_label, trip_type) VALUES ('$val1', '$display', '$trip_type')";
+    }
 
     if ($conn->query($sql) === TRUE) {
         $message = "New " . ucfirst($type) . " added successfully!";
     }
     else {
+        $message = "Error: " . $conn->error;
+        $is_error = true;
+    }
+
+    $_SESSION['message'] = $message;
+    $_SESSION['is_error'] = $is_error;
+    header("Location: manage.php");
+    exit();
+}
+
+// B2) Update Logic
+if (isset($_POST['update_resource'])) {
+    $message = "";
+    $is_error = false;
+    $edit_type = $_POST['edit_type'];
+    $edit_id = (int)$_POST['edit_id'];
+
+    if ($edit_type == 'driver') {
+        $name = mysqli_real_escape_string($conn, $_POST['edit_value1']);
+        $sql = "UPDATE drivers SET name='$name' WHERE id=$edit_id";
+    } elseif ($edit_type == 'vehicle') {
+        $plate = mysqli_real_escape_string($conn, $_POST['edit_value1']);
+        $sql = "UPDATE vehicles SET plate_number='$plate' WHERE id=$edit_id";
+    } elseif ($edit_type == 'guard') {
+        $name = mysqli_real_escape_string($conn, $_POST['edit_value1']);
+        $sql = "UPDATE guards SET name='$name' WHERE id=$edit_id";
+    } elseif ($edit_type == 'departure') {
+        $time_val = mysqli_real_escape_string($conn, $_POST['edit_value1']);
+        $display = mysqli_real_escape_string($conn, $_POST['edit_value2']);
+        $trip = mysqli_real_escape_string($conn, $_POST['edit_trip_type']);
+        $sql = "UPDATE departure_times SET time_value='$time_val', display_label='$display', trip_type='$trip' WHERE id=$edit_id";
+    }
+
+    if (isset($sql) && $conn->query($sql) === TRUE) {
+        $message = ucfirst($edit_type) . " updated successfully!";
+    } else {
         $message = "Error: " . $conn->error;
         $is_error = true;
     }
@@ -142,16 +193,50 @@ if (isset($_POST['import_csv'])) {
     exit();
 }
 
-// C) Data Fetching
+// D) Admin Email Update Logic
+if (isset($_POST['update_admin_email'])) {
+    $message = "";
+    $is_error = false;
+    $new_email = mysqli_real_escape_string($conn, $_POST['admin_email']);
+    $username = $_SESSION['admin_name'];
+
+    $sql = "UPDATE admins SET email = '$new_email' WHERE username = '$username'";
+    if ($conn->query($sql) === TRUE) {
+        $message = "Admin email updated successfully!";
+    } else {
+        $message = "Error updating email: " . $conn->error;
+        $is_error = true;
+    }
+
+    $_SESSION['message'] = $message;
+    $_SESSION['is_error'] = $is_error;
+    header("Location: manage.php");
+    exit();
+}
+
+// E) Data Fetching
 $drivers = $conn->query("SELECT * FROM drivers ORDER BY name ASC");
 $vehicles = $conn->query("SELECT * FROM vehicles ORDER BY plate_number ASC");
 $guards = $conn->query("SELECT * FROM guards ORDER BY name ASC");
+$departures = $conn->query("SELECT * FROM departure_times ORDER BY time_value ASC");
 
 $driver_count = $drivers->num_rows;
 $vehicle_count = $vehicles->num_rows;
 $guard_count = $guards->num_rows;
+$departure_count = $departures->num_rows;
 
-// D) Message Handling
+// Fetch current admin info for the profile dropdown
+$admin_email = "";
+if (isset($_SESSION['admin_name'])) {
+    $uname = $_SESSION['admin_name'];
+    $admin_res = $conn->query("SELECT email FROM admins WHERE username='$uname' LIMIT 1");
+    if ($admin_res && $admin_res->num_rows > 0) {
+        $arow = $admin_res->fetch_assoc();
+        $admin_email = $arow['email'];
+    }
+}
+
+// F) Message Handling
 $session_message = '';
 $session_is_error = false;
 if (isset($_SESSION['message'])) {
@@ -536,6 +621,24 @@ if (isset($_SESSION['message'])) {
 
         .delete-btn:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.06); transform: scale(1.1); }
 
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .edit-btn-resource {
+            color: #C8AA6E;
+            padding: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .edit-btn-resource:hover { color: #2F4F2F; background: rgba(200, 170, 110, 0.12); transform: scale(1.1); }
+
         .empty-list {
             text-align: center;
             padding: 40px 20px;
@@ -630,6 +733,144 @@ if (isset($_SESSION['message'])) {
         .toast-modal.success { background: #fff; color: #2F4F2F; border-left-color: #2ecc71; }
         .toast-modal.error { background: #fff; color: #c0392b; border-left-color: #e74c3c; }
 
+        /* --- TOP BAR & USER PROFILE --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .user-profile-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            position: relative;
+            border: 1px solid rgba(200, 170, 110, 0.2);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .user-profile-container:hover {
+            box-shadow: 0 6px 20px rgba(47, 79, 47, 0.1);
+            border-color: #C8AA6E;
+        }
+
+        .user-avatar i {
+            font-size: 2rem;
+            color: #2F4F2F;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #2F4F2F;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .dropdown-icon {
+            font-size: 0.8rem;
+            color: #C8AA6E;
+            margin-left: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .user-profile-container.active .dropdown-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: #FFFFFF;
+            border-radius: 12px;
+            width: 260px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .user-profile-container.active .profile-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            background: linear-gradient(135deg, #2F4F2F, #1A2D28);
+            color: #FFF;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .dropdown-header h4 {
+            margin: 0;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .dropdown-body {
+            padding: 20px;
+        }
+
+        .credential-item {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(0,0,0,0.05);
+        }
+
+        .credential-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .cred-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .cred-value {
+            display: block;
+            font-size: 1rem;
+            color: #333;
+            font-weight: 600;
+            font-family: 'Segoe UI', sans-serif;
+            word-break: break-all;
+        }
+
         /* --- RESPONSIVE --- */
         @media (max-width: 1024px) {
             .main-content { padding: 30px; }
@@ -642,6 +883,24 @@ if (isset($_SESSION['message'])) {
             .manage-grid { grid-template-columns: 1fr; gap: 20px; }
             .card-body { padding: 24px; }
             .modal-content { width: 95%; }
+            .top-bar {
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+                margin-top: 20px;
+            }
+            .user-profile-container {
+                width: 100%;
+                justify-content: center;
+            }
+            .profile-dropdown {
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            .user-profile-container.active .profile-dropdown {
+                transform: translateX(-50%) translateY(0);
+            }
         }
     </style>
 </head>
@@ -656,9 +915,47 @@ if (isset($_SESSION['message'])) {
 endif; ?>
 
     <div class="main-content">
-        <div class="page-header">
-            <h1>Manage Resources</h1>
-            <p><i class="fa-solid fa-sliders"></i>&nbsp; Drivers, Vehicles & Guards</p>
+        <!-- TOP BAR WITH USER PROFILE -->
+        <div class="top-bar">
+            <div class="page-header" style="margin-bottom: 0;">
+                <h1 class="page-title">Manage Resources</h1>
+                <p><i class="fa-solid fa-sliders"></i>&nbsp; Drivers, Vehicles & Guards</p>
+            </div>
+            
+            <div class="user-profile-container" onclick="toggleProfileDropdown()">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+              
+                <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h4>My Credentials</h4>
+                    </div>
+                    <div class="dropdown-body">
+                        <div class="credential-item">
+                            <span class="cred-label">Username:</span>
+                            <span class="cred-value"><?php echo htmlspecialchars($_SESSION['admin_name'] ?? 'Admin'); ?></span>
+                        </div>
+                        <div class="credential-item">
+                            <span class="cred-label">Email:</span>
+                            <span class="cred-value">
+                                <?php echo !empty($admin_email) ? htmlspecialchars($admin_email) : '<em style="color:#999; font-size:0.85em;">Not set</em>'; ?>
+                            </span>
+                        </div>
+                        <div class="credential-item">
+                            <span class="cred-label">Password:</span>
+                            <span class="cred-value">********</span>
+                        </div>
+                    </div>
+                    <div class="dropdown-footer">
+                        <button type="button" class="view-btn" data-modal-target="#update-email-modal" style="width: 100%; justify-content: center; padding: 10px; background: transparent; border: 1px solid #eee;">
+                            <i class="fa-solid fa-envelope" style="color: #2F4F2F; margin-right: 5px;"></i> Update Email
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="manage-grid">
@@ -693,6 +990,14 @@ endif; ?>
                             </div>
                             <i class="fa-solid fa-chevron-right btn-arrow"></i>
                         </button>
+                        <button class="view-btn" data-modal-target="#departures-modal">
+                            <div class="btn-icon gold"><i class="fa-solid fa-clock"></i></div>
+                            <div class="btn-text">
+                                <div class="label">Departure Times</div>
+                                <div class="count"><?php echo $departure_count; ?> scheduled</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right btn-arrow"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -713,15 +1018,34 @@ endif; ?>
                                 <option value="driver">Driver</option>
                                 <option value="vehicle">Vehicle</option>
                                 <option value="guard">Guard</option>
+                                <option value="departure">Departure Time</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" id="default_fields">
                             <label>Name / Plate Number</label>
                             <input type="text" name="value1" placeholder="Enter name or plate number" required>
                         </div>
                         <div class="form-group" id="sig_group" style="display:none;">
                             <label>Signature (Image)</label>
                             <input type="file" name="sig_file" id="sig_input" accept="image/*">
+                        </div>
+                        <div id="departure_fields" style="display:none;">
+                            <div class="form-group">
+                                <label>Time Value (24h format)</label>
+                                <input type="time" name="value1" placeholder="e.g. 06:20">
+                            </div>
+                            <div class="form-group">
+                                <label>Display Label</label>
+                                <input type="text" name="value2" placeholder="e.g. 6:20 AM">
+                            </div>
+                            <div class="form-group">
+                                <label>Trip Type</label>
+                                <select name="departure_trip_type">
+                                    <option value="Both">Both (Incoming & Outgoing)</option>
+                                    <option value="Incoming">Incoming Only</option>
+                                    <option value="Outgoing">Outgoing Only</option>
+                                </select>
+                            </div>
                         </div>
                         <button type="submit" name="add_resource" class="submit-btn" style="margin-top: 15px;">
                             <i class="fa-solid fa-plus"></i> Add Resource
@@ -761,6 +1085,30 @@ endif; ?>
             </div>
         </div>
     </div>
+
+    <div class="modal" id="update-email-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-envelope"></i> Update Email</h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <form method="post">
+                    <div class="form-group">
+                        <label>Recovery Email Address</label>
+                        <input type="email" name="admin_email" required value="<?php echo htmlspecialchars($admin_email); ?>" placeholder="admin@jhhshuttle.com">
+                    </div>
+                    <div style="font-size: 0.75rem; color: #888; margin-bottom: 25px;">
+                        <i class="fa-solid fa-shield-halved" style="color:#C8AA6E;"></i> This email will be used to send OTP codes if you forget your password.
+                    </div>
+                    <button type="submit" name="update_admin_email" class="submit-btn">
+                        <i class="fa-solid fa-save"></i> Save Email
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="drivers-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -778,7 +1126,10 @@ if ($drivers->num_rows > 0):
                                     <span class="item-number"><?php echo $i++; ?></span>
                                     <span class="item-name"><?php echo htmlspecialchars($row['name']); ?></span>
                                 </div>
-                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_driver=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                <div class="item-actions">
+                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'driver', <?php echo $row['id']; ?>, '<?php echo addslashes($row['name']); ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_driver=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
                             </li>
                         <?php
     endwhile;
@@ -808,7 +1159,10 @@ if ($vehicles->num_rows > 0):
                                     <span class="item-number"><?php echo $i++; ?></span>
                                     <span class="item-name"><?php echo htmlspecialchars($row['plate_number']); ?></span>
                                 </div>
-                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_vehicle=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                <div class="item-actions">
+                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'vehicle', <?php echo $row['id']; ?>, '<?php echo addslashes($row['plate_number']); ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_vehicle=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
                             </li>
                         <?php
     endwhile;
@@ -842,12 +1196,49 @@ if ($guards->num_rows > 0):
                                     <?php
         endif; ?>
                                 </div>
-                                <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                <div class="item-actions">
+                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'guard', <?php echo $row['id']; ?>, '<?php echo addslashes($row['name']); ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
                             </li>
                         <?php
     endwhile;
 else: ?>
                         <li class="empty-list"><i class="fa-solid fa-shield-halved"></i><p>No guards registered</p></li>
+                    <?php
+endif; ?>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="departures-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clock"></i> Departure Times</h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <ul class="resource-list">
+                    <?php $departures->data_seek(0);
+$i = 1;
+if ($departures->num_rows > 0):
+    while ($row = $departures->fetch_assoc()): ?>
+                            <li>
+                                <div class="item-info">
+                                    <span class="item-number"><?php echo $i++; ?></span>
+                                    <span class="item-name"><?php echo htmlspecialchars($row['display_label']); ?></span>
+                                    <span class="badge badge-in" style="font-size: 0.6rem; vertical-align: middle; height: 18px; padding: 0 8px;"><?php echo $row['trip_type']; ?></span>
+                                </div>
+                                <div class="item-actions">
+                                    <a href="#" class="edit-btn-resource" onclick="openEditDeparture(event, <?php echo $row['id']; ?>, '<?php echo addslashes($row['time_value']); ?>', '<?php echo addslashes($row['display_label']); ?>', '<?php echo $row['trip_type']; ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_departure=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </li>
+                        <?php
+    endwhile;
+else: ?>
+                        <li class="empty-list"><i class="fa-solid fa-clock"></i><p>No departure times registered</p></li>
                     <?php
 endif; ?>
                 </ul>
@@ -870,9 +1261,67 @@ endif; ?>
         </div>
     </div>
 
+    <!-- EDIT RESOURCE MODAL -->
+    <div class="modal" id="edit-resource-modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-to-square" style="color:#C8AA6E;"></i> <span id="edit-modal-title">Edit</span></h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <form method="post" id="edit-resource-form">
+                    <input type="hidden" name="edit_type" id="edit_res_type">
+                    <input type="hidden" name="edit_id" id="edit_res_id">
+                    <div class="form-group" id="edit_field1_group">
+                        <label id="edit_field1_label">Name</label>
+                        <input type="text" name="edit_value1" id="edit_res_value1" required>
+                    </div>
+                    <div class="form-group" id="edit_field2_group" style="display:none;">
+                        <label>Display Label</label>
+                        <input type="text" name="edit_value2" id="edit_res_value2">
+                    </div>
+                    <div class="form-group" id="edit_trip_type_group" style="display:none;">
+                        <label>Trip Type</label>
+                        <select name="edit_trip_type" id="edit_res_trip_type">
+                            <option value="Both">Both (Incoming & Outgoing)</option>
+                            <option value="Incoming">Incoming Only</option>
+                            <option value="Outgoing">Outgoing Only</option>
+                        </select>
+                    </div>
+                    <button type="submit" name="update_resource" class="submit-btn" style="margin-top: 15px;">
+                        <i class="fa-solid fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // --- DROPDOWN TOGGLE ---
+        function toggleProfileDropdown() {
+            document.querySelector('.user-profile-container').classList.toggle('active');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileContainer = document.querySelector('.user-profile-container');
+            if (profileContainer && !profileContainer.contains(event.target)) {
+                profileContainer.classList.remove('active');
+            }
+        });
+
         document.getElementById('add_type').addEventListener('change', function() {
-            document.getElementById('sig_group').style.display = (this.value === 'guard') ? 'block' : 'none';
+            var val = this.value;
+            document.getElementById('sig_group').style.display = (val === 'guard') ? 'block' : 'none';
+            document.getElementById('default_fields').style.display = (val === 'departure') ? 'none' : 'block';
+            document.getElementById('departure_fields').style.display = (val === 'departure') ? 'block' : 'none';
+            // Toggle required attributes
+            var defaultInput = document.querySelector('#default_fields input');
+            if (val === 'departure') {
+                defaultInput.removeAttribute('required');
+            } else {
+                defaultInput.setAttribute('required', 'required');
+            }
         });
 
         // Modal Logic
@@ -915,6 +1364,46 @@ endif; ?>
         if (flashModal) {
             setTimeout(() => { flashModal.style.opacity = '0'; flashModal.style.transition = 'opacity 0.5s'; }, 3000);
             setTimeout(() => { flashModal.remove(); }, 3500);
+        }
+
+        // --- EDIT RESOURCE FUNCTIONS ---
+        function openEditResource(event, type, id, value1) {
+            event.preventDefault();
+            document.getElementById('edit_res_type').value = type;
+            document.getElementById('edit_res_id').value = id;
+            document.getElementById('edit_res_value1').value = value1;
+            document.getElementById('edit_res_value1').type = 'text';
+
+            // Set title and label based on type
+            var titles = { driver: 'Edit Driver', vehicle: 'Edit Vehicle', guard: 'Edit Guard' };
+            var labels = { driver: 'Driver Name', vehicle: 'Plate Number', guard: 'Guard Name' };
+            document.getElementById('edit-modal-title').textContent = titles[type] || 'Edit';
+            document.getElementById('edit_field1_label').textContent = labels[type] || 'Value';
+
+            // Hide departure-specific fields
+            document.getElementById('edit_field2_group').style.display = 'none';
+            document.getElementById('edit_trip_type_group').style.display = 'none';
+
+            document.getElementById('edit-resource-modal').classList.add('active');
+        }
+
+        function openEditDeparture(event, id, timeVal, displayLabel, tripType) {
+            event.preventDefault();
+            document.getElementById('edit_res_type').value = 'departure';
+            document.getElementById('edit_res_id').value = id;
+            document.getElementById('edit_res_value1').value = timeVal;
+            document.getElementById('edit_res_value1').type = 'time';
+            document.getElementById('edit_res_value2').value = displayLabel;
+            document.getElementById('edit_res_trip_type').value = tripType;
+
+            document.getElementById('edit-modal-title').textContent = 'Edit Departure Time';
+            document.getElementById('edit_field1_label').textContent = 'Time Value (24h)';
+
+            // Show departure-specific fields
+            document.getElementById('edit_field2_group').style.display = 'block';
+            document.getElementById('edit_trip_type_group').style.display = 'block';
+
+            document.getElementById('edit-resource-modal').classList.add('active');
         }
     </script>
 </body>

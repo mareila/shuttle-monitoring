@@ -1,36 +1,110 @@
 <?php
 session_start();
 include '../db.php';
+include '../includes/mailer.php';
 
 $success = false;
 $error = "";
+$step = isset($_SESSION['reset_step']) ? $_SESSION['reset_step'] : 1;
 
-if (isset($_POST['reset_btn'])) {
-    $username = mysqli_real_escape_string($conn, $_POST['username']);
+// NOTE FOR USER: Using 'manager' as default admin user
+$username = 'manager';
+
+// Step 1: Send OTP
+if (isset($_POST['send_otp_btn'])) {
+    $email_input = mysqli_real_escape_string($conn, $_POST['email']);
+    
+    // Check if email matches the admin
+    $sql = "SELECT email FROM admins WHERE username = '$username'";
+    $res = $conn->query($sql);
+    
+    if ($res && $res->num_rows > 0) {
+        $row = $res->fetch_assoc();
+        $saved_email = $row['email'];
+        
+        if (empty($saved_email)) {
+            $error = "No recovery email is set for this account. Please contact an administrator.";
+        } else if ($email_input !== $saved_email) {
+            $error = "Incorrect email address.";
+        } else {
+            // Generate OTP
+            $otp = sprintf("%06d", mt_rand(100000, 999999));
+            $expiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+            
+            // Save OTP to database
+            $conn->query("UPDATE admins SET otp_code = '$otp', otp_expiry = '$expiry' WHERE username = '$username'");
+            
+            // Send OTP Email
+            if (sendOTP($saved_email, $otp)) {
+                $_SESSION['reset_step'] = 2;
+                $_SESSION['reset_email'] = $saved_email;
+                header("Location: forgot_password.php");
+                exit();
+            } else {
+                $error = "Failed to send OTP email. Please check SMTP configuration.";
+            }
+        }
+    } else {
+        $error = "Admin account not found.";
+    }
+}
+
+// Step 2: Verify OTP
+if (isset($_POST['verify_otp_btn'])) {
+    $otp_input = mysqli_real_escape_string($conn, $_POST['otp_code']);
+    
+    $sql = "SELECT otp_code, otp_expiry FROM admins WHERE username = '$username'";
+    $res = $conn->query($sql);
+    
+    if ($res && $res->num_rows > 0) {
+        $row = $res->fetch_assoc();
+        $saved_otp = $row['otp_code'];
+        $expiry = $row['otp_expiry'];
+        
+        if ($otp_input !== $saved_otp) {
+            $error = "Invalid OTP code.";
+        } else if (strtotime($expiry) < time()) {
+            $error = "OTP has expired. Please start over.";
+            $_SESSION['reset_step'] = 1;
+        } else {
+            $_SESSION['reset_step'] = 3;
+            header("Location: forgot_password.php");
+            exit();
+        }
+    }
+}
+
+// Step 3: Reset Password
+if (isset($_POST['reset_pass_btn'])) {
     $new_password = $_POST['new_password'];
     $confirm_password = $_POST['confirm_password'];
 
     if ($new_password !== $confirm_password) {
         $error = "Passwords do not match!";
+    } else if (strlen($new_password) < 8) {
+        $error = "Password must be at least 8 characters long.";
+    } else {
+        $hashed_pass = password_hash($new_password, PASSWORD_DEFAULT);
+        
+        // Update password and clear OTP
+        $update_sql = "UPDATE admins SET password = '$hashed_pass', otp_code = NULL, otp_expiry = NULL WHERE username = '$username'";
+        
+        if ($conn->query($update_sql)) {
+            $success = true;
+            unset($_SESSION['reset_step']);
+            unset($_SESSION['reset_email']);
+        } else {
+            $error = "Update failed. Please try again.";
+        }
     }
-    else {
-        $sql = "SELECT id FROM admins WHERE username = '$username'";
-        $result = $conn->query($sql);
+}
 
-        if ($result->num_rows > 0) {
-            $hashed_pass = password_hash($new_password, PASSWORD_DEFAULT);
-            $update_sql = "UPDATE admins SET password = '$hashed_pass' WHERE username = '$username'";
-            if ($conn->query($update_sql)) {
-                $success = true;
-            }
-            else {
-                $error = "Update failed. Please try again.";
-            }
-        }
-        else {
-            $error = "Invalid Username!";
-        }
-    }
+// Cancel reset
+if (isset($_GET['cancel'])) {
+    unset($_SESSION['reset_step']);
+    unset($_SESSION['reset_email']);
+    header("Location: ../login.php");
+    exit();
 }
 ?>
 
@@ -64,6 +138,7 @@ if (isset($_POST['reset_btn'])) {
             box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
             border-top: 6px solid #C5A059;
             animation: fadeIn 0.5s ease-out;
+            position: relative;
         }
 
         @keyframes fadeIn {
@@ -108,14 +183,35 @@ if (isset($_POST['reset_btn'])) {
         .error-msg { background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f5c6cb; }
         .success-msg { background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border: 1px solid #c3e6cb; text-align: center; }
         
-        .security-note {
-            background: #fff8e1;
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: #C5A059;
+            transform: scale(1.2);
+            box-shadow: 0 0 5px rgba(197, 160, 89, 0.5);
+        }
+        .email-sent-note {
+            font-weight: bold;
+            color: #1A2D28;
+            background: #fdfbf4;
+            border: 1px solid #f0ebd6;
             padding: 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            color: #856404;
-            margin-bottom: 20px;
-            border: 1px solid #ffeeba;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
         }
     </style>
 </head>
@@ -123,40 +219,66 @@ if (isset($_POST['reset_btn'])) {
 
 <div class="reset-card">
     <h2>Secure Reset</h2>
-    <p>Please provide your credentials below.</p>
-
+    
     <?php if ($success): ?>
+        <p>Password Update Complete</p>
         <div class="success-msg">
             <i class="fa-solid fa-circle-check"></i><br>
             Password has been reset successfully!<br>
             <a href="../login.php" style="color: #155724; font-weight:bold; margin-top:10px; display:inline-block;">Go to Login</a>
         </div>
-    <?php
-else: ?>
+    <?php else: ?>
+        
+        <div class="step-indicator">
+            <div class="step-dot <?php echo $step >= 1 ? 'active' : ''; ?>"></div>
+            <div class="step-dot <?php echo $step >= 2 ? 'active' : ''; ?>"></div>
+            <div class="step-dot <?php echo $step >= 3 ? 'active' : ''; ?>"></div>
+        </div>
+
         <?php if ($error): ?>
             <div class="error-msg"><i class="fa-solid fa-circle-xmark"></i> <?php echo $error; ?></div>
-        <?php
-    endif; ?>
+        <?php endif; ?>
 
-        <form method="POST">
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" placeholder="Enter admin username" required>
+        <?php if ($step == 1): ?>
+            <p>Verify your identity by entering your recovery email address.</p>
+            <form method="POST">
+                <div class="form-group">
+                    <label>Recovery Email</label>
+                    <input type="email" name="email" placeholder="e.g. admin@jhhshuttle.com" required>
+                </div>
+                <button type="submit" name="send_otp_btn" class="btn-reset"><i class="fa-solid fa-paper-plane"></i> Send OTP Code</button>
+            </form>
+        
+        <?php elseif ($step == 2): ?>
+            <p>Enter the 6-digit verification code sent to your email.</p>
+            <div class="email-sent-note">
+                <i class="fa-solid fa-envelope-circle-check" style="color:#C5A059;"></i> Code sent to: <?php echo htmlspecialchars($_SESSION['reset_email']); ?>
             </div>
-            <div class="form-group">
-                <label>New Password</label>
-                <input type="password" name="new_password" placeholder="Min. 8 characters" required>
-            </div>
-            <div class="form-group">
-                <label>Confirm Password</label>
-                <input type="password" name="confirm_password" placeholder="Repeat new password" required>
-            </div>
-            <button type="submit" name="reset_btn" class="btn-reset">Reset Password</button>
-        </form>
-    <?php
-endif; ?>
+            <form method="POST">
+                <div class="form-group">
+                    <label>OTP Code</label>
+                    <input type="text" name="otp_code" placeholder="Enter 6-digit code" maxlength="6" required style="text-align: center; font-size: 24px; letter-spacing: 5px;">
+                </div>
+                <button type="submit" name="verify_otp_btn" class="btn-reset"><i class="fa-solid fa-shield-check"></i> Verify Code</button>
+            </form>
 
-    <a href="../login.php" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
+        <?php elseif ($step == 3): ?>
+            <p>Create a new strong password.</p>
+            <form method="POST">
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" placeholder="Min. 8 characters" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" placeholder="Repeat new password" required>
+                </div>
+                <button type="submit" name="reset_pass_btn" class="btn-reset"><i class="fa-solid fa-key"></i> Update Password</button>
+            </form>
+        <?php endif; ?>
+        
+        <a href="?cancel=1" class="back-link">Cancel Reset</a>
+    <?php endif; ?>
 </div>
 
 </body>

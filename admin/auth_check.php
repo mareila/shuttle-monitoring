@@ -15,7 +15,7 @@ if (isset($_SESSION['LAST_ACTIVITY'])) {
         // Last request was more than 30 minutes ago
         session_unset();
         session_destroy();
-        header("Location: ../login.php?error=Session Expired. Please log in again.");
+        header("Location: ../login.php");
         exit();
     }
 }

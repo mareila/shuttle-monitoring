@@ -149,3 +149,23 @@ $path = ($folder == 'admin') ? '../' : '';
         <a href="logout.php" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> LOG OUT</a>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileNavToggle = document.getElementById('mobileNavToggle');
+        const sidebarNav = document.getElementById('sidebarNav');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        if (mobileNavToggle && sidebarNav && sidebarOverlay) {
+            mobileNavToggle.addEventListener('click', function() {
+                sidebarNav.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            });
+
+            sidebarOverlay.addEventListener('click', function() {
+                sidebarNav.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            });
+        }
+    });
+</script>

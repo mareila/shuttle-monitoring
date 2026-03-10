@@ -144,7 +144,7 @@ $path = ($folder == 'admin') ? '../' : '';
 
     <!-- LINKS -->
     <div class="nav-links">
-        <a href="home.php" class="nav-link">Home</a>
+        <a href="login.php" class="nav-link">Login</a>
         <!-- Using login.php to ensure they go through authentication -->
       <!--  <a href="<?php echo $path; ?>login.php" class="nav-link admin-cta">
             <i class="fa-solid fa-lock" style="margin-right: 8px;"></i>Admin Panel

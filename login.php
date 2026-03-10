@@ -195,6 +195,7 @@ if (isset($_POST['login_btn'])) {
     </form>
     
     <a href="admin/forgot_password.php" class="forgot-link">Forgot Password?</a>
+    <a href="index.php" class="forgot-link">Home</a>
    
 </div>
 
