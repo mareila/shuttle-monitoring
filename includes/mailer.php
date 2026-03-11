@@ -7,19 +7,20 @@ require_once __DIR__ . '/PHPMailer/src/Exception.php';
 require_once __DIR__ . '/PHPMailer/src/PHPMailer.php';
 require_once __DIR__ . '/PHPMailer/src/SMTP.php';
 
-function sendOTP($email, $otp_code) {
+function sendOTP($email, $otp_code)
+{
     $mail = new PHPMailer(true);
 
     try {
         // --- SMTP CONFIGURATION ---
         // TODO: USER NEEDS TO UPDATE THESE CREDENTIALS
         $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';           // Set the SMTP server to send through (e.g., smtp.gmail.com or smtp.office365.com)
-        $mail->SMTPAuth   = true;                       // Enable SMTP authentication
-        $mail->Username   = 'your_email@gmail.com';     // SMTP username (your email)
-        $mail->Password   = 'your_app_password';        // SMTP password (app password if using Gmail/MFA)
+        $mail->Host = 'smtp.gmail.com'; // Set the SMTP server to send through (e.g., smtp.gmail.com or smtp.office365.com)
+        $mail->SMTPAuth = true; // Enable SMTP authentication
+        $mail->Username = 'johnhayshuttle.noreply@gmail.com'; // SMTP username (your email)
+        $mail->Password = 'adkv ktoy fqll qjlw'; // SMTP password (app password if using Gmail/MFA)
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
-        $mail->Port       = 587;                        // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
+        $mail->Port = 587; // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
 
         // --- EMAIL CONTENT ---
         $mail->setFrom('no-reply@jhhshuttle.com', 'JHH Shuttle Admin');
@@ -27,7 +28,7 @@ function sendOTP($email, $otp_code) {
 
         $mail->isHTML(true);
         $mail->Subject = 'JHH Shuttle - Password Reset Verification Code';
-        $mail->Body    = "
+        $mail->Body = "
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;'>
                 <h2 style='color: #2F4F2F; text-align: center;'>Password Reset Request</h2>
                 <p>You requested a password reset for your JHH Shuttle Admin account.</p>
@@ -41,7 +42,8 @@ function sendOTP($email, $otp_code) {
 
         $mail->send();
         return true;
-    } catch (Exception $e) {
+    }
+    catch (Exception $e) {
         // For debugging later if mail fails: error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
         return false;
     }
