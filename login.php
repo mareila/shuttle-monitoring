@@ -1,10 +1,15 @@
 <?php
 session_start();
 include 'db.php';
+include 'includes/audit_log.php';
 
 // Redirect to dashboard if already logged in
 if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
-    header("Location: admin/dashboard.php");
+    if (isset($_SESSION['admin_name']) && $_SESSION['admin_name'] === 'superadmin') {
+        header("Location: superadmin/dashboard.php");
+    } else {
+        header("Location: admin/dashboard.php");
+    }
     exit();
 }
 
@@ -35,7 +40,12 @@ if (isset($_POST['login_btn'])) {
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_name'] = $row['username'];
             $_SESSION['LAST_ACTIVITY'] = time(); // Set initial activity time
-            header("Location: admin/dashboard.php");
+            logActivity($conn, 'login', "User '" . $row['username'] . "' logged in");
+            if ($row['username'] === 'superadmin') {
+                header("Location: superadmin/dashboard.php");
+            } else {
+                header("Location: admin/dashboard.php");
+            }
             exit();
         }
         else {

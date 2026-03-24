@@ -1,6 +1,7 @@
 <?php
 include 'auth_check.php';
 include '../db.php';
+include '../includes/audit_log.php';
 
 // --- FORM & ACTION HANDLING ---
 
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int)$_GET['delete_driver'];
         if ($conn->query("DELETE FROM drivers WHERE id=$id")) {
             $message = "Driver deleted.";
+            logActivity($conn, 'delete', "Deleted driver (ID: $id)");
         }
         else {
             $message = "Error.";
@@ -22,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int)$_GET['delete_vehicle'];
         if ($conn->query("DELETE FROM vehicles WHERE id=$id")) {
             $message = "Vehicle deleted.";
+            logActivity($conn, 'delete', "Deleted vehicle (ID: $id)");
         }
         else {
             $message = "Error.";
@@ -32,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int)$_GET['delete_guard'];
         if ($conn->query("DELETE FROM guards WHERE id=$id")) {
             $message = "Guard deleted.";
+            logActivity($conn, 'delete', "Deleted guard (ID: $id)");
         }
         else {
             $message = "Error.";
@@ -42,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int)$_GET['delete_departure'];
         if ($conn->query("DELETE FROM departure_times WHERE id=$id")) {
             $message = "Departure time deleted.";
+            logActivity($conn, 'delete', "Deleted departure time (ID: $id)");
         }
         else {
             $message = "Error.";
@@ -93,6 +98,7 @@ if (isset($_POST['add_resource'])) {
 
     if ($conn->query($sql) === TRUE) {
         $message = "New " . ucfirst($type) . " added successfully!";
+        logActivity($conn, 'create', "Added new $type: '$val1'");
     }
     else {
         $message = "Error: " . $conn->error;
@@ -130,6 +136,7 @@ if (isset($_POST['update_resource'])) {
 
     if (isset($sql) && $conn->query($sql) === TRUE) {
         $message = ucfirst($edit_type) . " updated successfully!";
+        logActivity($conn, 'update', "Updated $edit_type (ID: $edit_id)");
     } else {
         $message = "Error: " . $conn->error;
         $is_error = true;
@@ -177,6 +184,7 @@ if (isset($_POST['import_csv'])) {
             
             if ($imported_count > 0) {
                 $message = "Successfully imported $imported_count " . ucfirst($type)."(s)!";
+                logActivity($conn, 'create', "Bulk imported $imported_count $type(s) via CSV");
             } else {
                 $message = "No valid records found in CSV.";
                 $is_error = true;
@@ -193,19 +201,44 @@ if (isset($_POST['import_csv'])) {
     exit();
 }
 
-// D) Admin Email Update Logic
-if (isset($_POST['update_admin_email'])) {
+// D) Admin Credentials Update Logic (Username + Email)
+if (isset($_POST['update_credentials'])) {
     $message = "";
     $is_error = false;
-    $new_email = mysqli_real_escape_string($conn, $_POST['admin_email']);
-    $username = $_SESSION['admin_name'];
+    $current_username = $_SESSION['admin_name'];
+    $new_username = trim(mysqli_real_escape_string($conn, $_POST['new_username']));
+    $new_email = trim(mysqli_real_escape_string($conn, $_POST['new_email']));
 
-    $sql = "UPDATE admins SET email = '$new_email' WHERE username = '$username'";
-    if ($conn->query($sql) === TRUE) {
-        $message = "Admin email updated successfully!";
-    } else {
-        $message = "Error updating email: " . $conn->error;
+    // Validation: username is required
+    if (empty($new_username)) {
+        $message = "Username is required.";
         $is_error = true;
+    }
+    // Validation: email format (if provided)
+    elseif (!empty($new_email) && !filter_var($_POST['new_email'], FILTER_VALIDATE_EMAIL)) {
+        $message = "Invalid email format.";
+        $is_error = true;
+    }
+    // Validation: check uniqueness if username changed
+    elseif ($new_username !== $current_username) {
+        $check = $conn->query("SELECT id FROM admins WHERE username='$new_username' LIMIT 1");
+        if ($check && $check->num_rows > 0) {
+            $message = "Username '$new_username' already exists. Please choose another.";
+            $is_error = true;
+        }
+    }
+
+    if (!$is_error) {
+        $sql = "UPDATE admins SET username='$new_username', email='$new_email' WHERE username='$current_username'";
+        if ($conn->query($sql) === TRUE) {
+            $_SESSION['admin_name'] = $new_username;
+            $old = $current_username;
+            $message = "Credentials updated successfully!";
+            logActivity($conn, 'update', "Updated credentials for '$old' → username: '$new_username', email: '$new_email'");
+        } else {
+            $message = "Error updating credentials: " . $conn->error;
+            $is_error = true;
+        }
     }
 
     $_SESSION['message'] = $message;
@@ -1297,115 +1330,125 @@ endif; ?>
     </div>
 
     <script>
-        // --- DROPDOWN TOGGLE ---
-        function toggleProfileDropdown() {
-            document.querySelector('.user-profile-container').classList.toggle('active');
-        }
+    // --- DROPDOWN TOGGLE ---
+    function toggleProfileDropdown() {
+        document.querySelector('.user-profile-container').classList.toggle('active');
+    }
 
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
-            const profileContainer = document.querySelector('.user-profile-container');
-            if (profileContainer && !profileContainer.contains(event.target)) {
-                profileContainer.classList.remove('active');
-            }
+    document.addEventListener('click', function(event) {
+        const profileContainer = document.querySelector('.user-profile-container');
+        if (profileContainer && !profileContainer.contains(event.target)) {
+            profileContainer.classList.remove('active');
+        }
+    });
+
+    // --- THE FIX: ADDING RESOURCE LOGIC ---
+    function updateAddFormFields() {
+        var val = document.getElementById('add_type').value;
+        var defDiv = document.getElementById('default_fields');
+        var depDiv = document.getElementById('departure_fields');
+        var sigDiv = document.getElementById('sig_group');
+
+        // Toggle visibility
+        sigDiv.style.display = (val === 'guard') ? 'block' : 'none';
+        defDiv.style.display = (val === 'departure') ? 'none' : 'block';
+        depDiv.style.display = (val === 'departure') ? 'block' : 'none';
+
+        // THE CRITICAL FIX: Disable hidden inputs so they aren't submitted to PHP
+        // Disable/Enable Default Name/Plate field
+        defDiv.querySelectorAll('input').forEach(input => {
+            input.disabled = (val === 'departure');
+            if (val !== 'departure') input.setAttribute('required', 'required');
+            else input.removeAttribute('required');
         });
 
-        document.getElementById('add_type').addEventListener('change', function() {
-            var val = this.value;
-            document.getElementById('sig_group').style.display = (val === 'guard') ? 'block' : 'none';
-            document.getElementById('default_fields').style.display = (val === 'departure') ? 'none' : 'block';
-            document.getElementById('departure_fields').style.display = (val === 'departure') ? 'block' : 'none';
-            // Toggle required attributes
-            var defaultInput = document.querySelector('#default_fields input');
-            if (val === 'departure') {
-                defaultInput.removeAttribute('required');
-            } else {
-                defaultInput.setAttribute('required', 'required');
-            }
+        // Disable/Enable Departure specific fields
+        depDiv.querySelectorAll('input, select').forEach(input => {
+            input.disabled = (val !== 'departure');
+            if (val === 'departure') input.setAttribute('required', 'required');
+            else input.removeAttribute('required');
         });
 
-        // Modal Logic
-        const openModalButtons = document.querySelectorAll('[data-modal-target]');
-        const closeModalButtons = document.querySelectorAll('.close-modal-btn');
+        // Disable/Enable Signature file input
+        sigDiv.querySelector('input').disabled = (val !== 'guard');
+    }
 
-        openModalButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                document.querySelector(button.dataset.modalTarget).classList.add('active');
-            });
+    // Trigger on change
+    document.getElementById('add_type').addEventListener('change', updateAddFormFields);
+    
+    // Trigger on page load to ensure hidden fields are disabled initially
+    window.addEventListener('DOMContentLoaded', updateAddFormFields);
+
+    // --- MODAL & DELETE LOGIC (Rest of your original script) ---
+    const openModalButtons = document.querySelectorAll('[data-modal-target]');
+    const closeModalButtons = document.querySelectorAll('.close-modal-btn');
+
+    openModalButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelector(button.dataset.modalTarget).classList.add('active');
         });
+    });
 
-        closeModalButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                button.closest('.modal').classList.remove('active');
-            });
+    closeModalButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            button.closest('.modal').classList.remove('active');
         });
+    });
 
-        // Delete Confirmation
-        function showDeletePrompt(event, url) {
-            event.preventDefault();
-            const deleteModal = document.getElementById('delete-confirm-modal');
-            const confirmLink = document.getElementById('confirm-delete-link');
-            confirmLink.href = url;
-            deleteModal.classList.add('active');
+    function showDeletePrompt(event, url) {
+        event.preventDefault();
+        const deleteModal = document.getElementById('delete-confirm-modal');
+        const confirmLink = document.getElementById('confirm-delete-link');
+        confirmLink.href = url;
+        deleteModal.classList.add('active');
+    }
+
+    document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+        document.getElementById('delete-confirm-modal').classList.remove('active');
+    });
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
         }
+    }
 
-        document.getElementById('cancel-delete-btn').addEventListener('click', () => {
-            document.getElementById('delete-confirm-modal').classList.remove('active');
-        });
+    const flashModal = document.getElementById('flash-modal');
+    if (flashModal) {
+        setTimeout(() => { flashModal.style.opacity = '0'; flashModal.style.transition = 'opacity 0.5s'; }, 3000);
+        setTimeout(() => { flashModal.remove(); }, 3500);
+    }
 
-        window.onclick = function(event) {
-            if (event.target.classList.contains('modal')) {
-                event.target.classList.remove('active');
-            }
-        }
+    function openEditResource(event, type, id, value1) {
+        event.preventDefault();
+        document.getElementById('edit_res_type').value = type;
+        document.getElementById('edit_res_id').value = id;
+        document.getElementById('edit_res_value1').value = value1;
+        document.getElementById('edit_res_value1').type = 'text';
+        var titles = { driver: 'Edit Driver', vehicle: 'Edit Vehicle', guard: 'Edit Guard' };
+        var labels = { driver: 'Driver Name', vehicle: 'Plate Number', guard: 'Guard Name' };
+        document.getElementById('edit-modal-title').textContent = titles[type] || 'Edit';
+        document.getElementById('edit_field1_label').textContent = labels[type] || 'Value';
+        document.getElementById('edit_field2_group').style.display = 'none';
+        document.getElementById('edit_trip_type_group').style.display = 'none';
+        document.getElementById('edit-resource-modal').classList.add('active');
+    }
 
-        // Auto-dismiss toast
-        const flashModal = document.getElementById('flash-modal');
-        if (flashModal) {
-            setTimeout(() => { flashModal.style.opacity = '0'; flashModal.style.transition = 'opacity 0.5s'; }, 3000);
-            setTimeout(() => { flashModal.remove(); }, 3500);
-        }
-
-        // --- EDIT RESOURCE FUNCTIONS ---
-        function openEditResource(event, type, id, value1) {
-            event.preventDefault();
-            document.getElementById('edit_res_type').value = type;
-            document.getElementById('edit_res_id').value = id;
-            document.getElementById('edit_res_value1').value = value1;
-            document.getElementById('edit_res_value1').type = 'text';
-
-            // Set title and label based on type
-            var titles = { driver: 'Edit Driver', vehicle: 'Edit Vehicle', guard: 'Edit Guard' };
-            var labels = { driver: 'Driver Name', vehicle: 'Plate Number', guard: 'Guard Name' };
-            document.getElementById('edit-modal-title').textContent = titles[type] || 'Edit';
-            document.getElementById('edit_field1_label').textContent = labels[type] || 'Value';
-
-            // Hide departure-specific fields
-            document.getElementById('edit_field2_group').style.display = 'none';
-            document.getElementById('edit_trip_type_group').style.display = 'none';
-
-            document.getElementById('edit-resource-modal').classList.add('active');
-        }
-
-        function openEditDeparture(event, id, timeVal, displayLabel, tripType) {
-            event.preventDefault();
-            document.getElementById('edit_res_type').value = 'departure';
-            document.getElementById('edit_res_id').value = id;
-            document.getElementById('edit_res_value1').value = timeVal;
-            document.getElementById('edit_res_value1').type = 'time';
-            document.getElementById('edit_res_value2').value = displayLabel;
-            document.getElementById('edit_res_trip_type').value = tripType;
-
-            document.getElementById('edit-modal-title').textContent = 'Edit Departure Time';
-            document.getElementById('edit_field1_label').textContent = 'Time Value (24h)';
-
-            // Show departure-specific fields
-            document.getElementById('edit_field2_group').style.display = 'block';
-            document.getElementById('edit_trip_type_group').style.display = 'block';
-
-            document.getElementById('edit-resource-modal').classList.add('active');
-        }
-    </script>
+    function openEditDeparture(event, id, timeVal, displayLabel, tripType) {
+        event.preventDefault();
+        document.getElementById('edit_res_type').value = 'departure';
+        document.getElementById('edit_res_id').value = id;
+        document.getElementById('edit_res_value1').value = timeVal;
+        document.getElementById('edit_res_value1').type = 'time';
+        document.getElementById('edit_res_value2').value = displayLabel;
+        document.getElementById('edit_res_trip_type').value = tripType;
+        document.getElementById('edit-modal-title').textContent = 'Edit Departure Time';
+        document.getElementById('edit_field1_label').textContent = 'Time Value (24h)';
+        document.getElementById('edit_field2_group').style.display = 'block';
+        document.getElementById('edit_trip_type_group').style.display = 'block';
+        document.getElementById('edit-resource-modal').classList.add('active');
+    }
+</script>
 </body>
 
 </html>

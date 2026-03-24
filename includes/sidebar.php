@@ -127,7 +127,7 @@
     <div class="sidebar-logo">
         <?php
 $folder = basename(dirname($_SERVER['PHP_SELF']));
-$path = ($folder == 'admin') ? '../' : '';
+$path = ($folder == 'admin' || $folder == 'superadmin') ? '../' : '';
 ?>
         <img src="<?php echo $path; ?>assets/css/service-logo.png" alt="Shuttle Monitoring Logo">
     </div>
@@ -143,6 +143,11 @@ $path = ($folder == 'admin') ? '../' : '';
         <a href="manage.php" class="nav-item <?php echo($current_page == 'manage.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-sliders"></i> MANAGE
         </a>
+        <?php if ($folder == 'superadmin'): ?>
+        <a href="audit_logs.php" class="nav-item <?php echo($current_page == 'audit_logs.php') ? 'active' : ''; ?>">
+            <i class="fa-solid fa-clipboard-list"></i> AUDIT LOG
+        </a>
+        <?php endif; ?>
     </div>
 
     <div class="sidebar-footer">
