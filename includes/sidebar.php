@@ -3,16 +3,17 @@
 <style>
     .sidebar-container {
         width: 280px;
-        background-color: #E2D7C6; 
+        background-color: #E2D7C6;
         height: 100vh;
         position: fixed;
-        left: 0; top: 0;
+        left: 0;
+        top: 0;
         display: flex;
         flex-direction: column;
         padding: 20px;
         box-sizing: border-box;
         z-index: 2000;
-        box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+        box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
         transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -30,21 +31,26 @@
         border-radius: 12px;
         z-index: 2500;
         cursor: pointer;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         align-items: center;
         justify-content: center;
         font-size: 1.5rem;
         transition: all 0.3s ease;
     }
 
-    .mobile-nav-toggle:hover { background: #1A2D28; transform: scale(1.05); }
+    .mobile-nav-toggle:hover {
+        background: #1A2D28;
+        transform: scale(1.05);
+    }
 
     /* OVERLAY */
     .sidebar-overlay {
         display: none;
         position: fixed;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
         background: rgba(26, 45, 40, 0.6);
         backdrop-filter: blur(4px);
         z-index: 1500;
@@ -53,25 +59,50 @@
     }
 
     @media (max-width: 1024px) {
-        .sidebar-container { left: -280px; }
-        .sidebar-container.active { left: 0; }
-        .mobile-nav-toggle { display: flex; }
-        .sidebar-overlay.active { display: block; opacity: 1; }
+        .sidebar-container {
+            left: -280px;
+        }
+
+        .sidebar-container.active {
+            left: 0;
+        }
+
+        .mobile-nav-toggle {
+            display: flex;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
     }
 
-    .sidebar-logo { text-align: center; margin-bottom: 10px; padding: 10px 10px; }
-    .sidebar-logo img { 
-        width: 100%; 
-        max-width: 300px; 
-        height: auto; 
-        display: block; 
-        margin: 0 auto; 
-        mix-blend-mode: multiply; 
+    .sidebar-logo {
+        text-align: center;
+        margin-bottom: 10px;
+        padding: 10px 10px;
+    }
+
+    .sidebar-logo img {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        mix-blend-mode: multiply;
         transition: transform 0.3s ease;
     }
-    .sidebar-logo img:hover { transform: scale(1.05); }
 
-    .sidebar-nav { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+    .sidebar-logo img:hover {
+        transform: scale(1.05);
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-grow: 1;
+    }
 
     .nav-item {
         display: flex;
@@ -82,39 +113,59 @@
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         font-size: 16px;
         /* FORCED WEIGHT: This ensures it is always bold on every page */
-        font-weight: 700 !important; 
+        font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 1.5px;
-        color: #7D6B2D; 
-        border-radius: 25px; 
+        color: #7D6B2D;
+        border-radius: 25px;
         transition: all 0.3s ease;
         border: 1px solid transparent;
     }
 
-    .nav-item i { margin-right: 15px; font-size: 18px; }
+    .nav-item i {
+        margin-right: 15px;
+        font-size: 18px;
+    }
 
     /* ACTIVE STATE */
     .nav-item.active {
-        border: 1.5px solid #A68B8B !important; /* Slightly thicker border for visibility */
+        border: 1.5px solid #A68B8B !important;
+        /* Slightly thicker border for visibility */
         background-color: rgba(255, 255, 255, 0.2);
-        color: #5d4f1f; /* Darker gold when active */
+        color: #5d4f1f;
+        /* Darker gold when active */
     }
 
-    .nav-item:hover { background-color: rgba(255, 255, 255, 0.3); }
+    .nav-item:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
 
-    .sidebar-footer { margin-top: auto; padding-bottom: 20px; }
+    .sidebar-footer {
+        margin-top: auto;
+        padding-bottom: 20px;
+    }
+
     .btn-logout {
-        display: flex; width: 100%;
-        justify-content: center; align-items: center; gap: 10px;
-        background-color: #2F4F2F; color: white;
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        background-color: #2F4F2F;
+        color: white;
         padding: 15px 0;
-        border-radius: 10px; text-decoration: none;
+        border-radius: 10px;
+        text-decoration: none;
         font-family: 'Segoe UI', sans-serif;
-        font-size: 16px; font-weight: 700;
+        font-size: 16px;
+        font-weight: 700;
         letter-spacing: 1px;
         transition: 0.3s;
     }
-    .btn-logout:hover { background-color: #1a331a; }
+
+    .btn-logout:hover {
+        background-color: #1a331a;
+    }
 </style>
 
 <button class="mobile-nav-toggle" id="mobileNavToggle">
@@ -126,27 +177,33 @@
 <div class="sidebar-container" id="sidebarNav">
     <div class="sidebar-logo">
         <?php
-$folder = basename(dirname($_SERVER['PHP_SELF']));
-$path = ($folder == 'admin' || $folder == 'superadmin') ? '../' : '';
-?>
+        $folder = basename(dirname($_SERVER['PHP_SELF']));
+        $path = ($folder == 'admin' || $folder == 'superadmin') ? '../' : '';
+        ?>
         <img src="<?php echo $path; ?>assets/css/service-logo.png" alt="Shuttle Monitoring Logo">
     </div>
 
     <div class="sidebar-nav">
         <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
-        <a href="dashboard.php" class="nav-item <?php echo($current_page == 'dashboard.php') ? 'active' : ''; ?>">
+        <a href="dashboard.php" class="nav-item <?php echo ($current_page == 'dashboard.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-house-chimney"></i> DASHBOARD
         </a>
-        <a href="logs.php" class="nav-item <?php echo($current_page == 'logs.php') ? 'active' : ''; ?>">
-            <i class="fa-solid fa-right-to-bracket"></i> LOG
+
+      
+        <a href="trip_setup.php" class="nav-item <?php echo ($current_page == 'trip_setup.php') ? 'active' : ''; ?>">
+            <i class="fa-solid fa-clock-rotate-left"></i> TRIP SETUP
         </a>
-        <a href="manage.php" class="nav-item <?php echo($current_page == 'manage.php') ? 'active' : ''; ?>">
+        <a href="logs.php" class="nav-item <?php echo ($current_page == 'logs.php') ? 'active' : ''; ?>">
+            <i class="fa-solid fa-list-ul"></i> TRIP LOGS
+        </a>
+        <a href="manage.php" class="nav-item <?php echo ($current_page == 'manage.php') ? 'active' : ''; ?>">
             <i class="fa-solid fa-sliders"></i> MANAGE
         </a>
+
         <?php if ($folder == 'superadmin'): ?>
-        <a href="audit_logs.php" class="nav-item <?php echo($current_page == 'audit_logs.php') ? 'active' : ''; ?>">
-            <i class="fa-solid fa-clipboard-list"></i> AUDIT LOG
-        </a>
+            <a href="audit_logs.php" class="nav-item <?php echo ($current_page == 'audit_logs.php') ? 'active' : ''; ?>">
+                <i class="fa-solid fa-clipboard-list"></i> AUDIT LOG
+            </a>
         <?php endif; ?>
     </div>
 

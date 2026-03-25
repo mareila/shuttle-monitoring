@@ -35,11 +35,11 @@ $active_users = $active_users_res ? $active_users_res->fetch_assoc()['count'] : 
 $total_logs_res = $conn->query("SELECT COUNT(*) as count FROM audit_logs");
 $total_logs = $total_logs_res ? $total_logs_res->fetch_assoc()['count'] : 0;
 
-// 5. Recent Audit Logs (latest 15)
-$recent_logs = $conn->query("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 15");
+// 5. Recent Audit Logs (latest 5)
+$recent_logs = $conn->query("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 5");
 
-// 6. All Users List 
-$all_users = $conn->query("SELECT id, username, email FROM admins ORDER BY username ASC");
+// 6. All Users List (MODIFIED: Added LIMIT 5)
+$all_users = $conn->query("SELECT id, username, email FROM admins ORDER BY username ASC LIMIT 5");
 
 // 7. Chart Data: Login activity (last 7 days)
 $login_chart_labels = [];
@@ -575,6 +575,39 @@ if ($reg_res) {
             .section-header { font-size: 1.3rem; justify-content: center; padding-left: 0; }
             .section-header::before { display: none; }
         }
+
+        /* --- ADDED: VIEW ALL BUTTON STYLES --- */
+        .view-all-btn-container {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border-top: 1px solid #f5f0e0;
+        }
+        
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f8f2da;
+            color: #2F4F2F;
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 1px solid #C8AA6E;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .view-all-btn:hover {
+            background-color: #2F4F2F;
+            color: #ffffff;
+            border-color: #2F4F2F;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(47, 79, 47, 0.15);
+        }
     </style>
 </head>
 <body>
@@ -726,6 +759,12 @@ if ($reg_res) {
                     <?php endif; ?>
                 </tbody>
             </table>
+            <!-- ADDED: VIEW ALL BUTTON -->
+            <div class="view-all-btn-container">
+                <a href="audit_logs.php" class="view-all-btn">
+                    <i class="fa-solid fa-list-ul"></i> View All Activities
+                </a>
+            </div>
         </div>
 
         <!-- Registered Users -->
@@ -754,6 +793,12 @@ if ($reg_res) {
                     <li style="text-align:center; padding: 40px; color: #ccc;">No users found</li>
                 <?php endif; ?>
             </ul>
+            <!-- ADDED: VIEW ALL BUTTON FOR USERS -->
+            <div class="view-all-btn-container">
+                <a href="manage.php" class="view-all-btn">
+                    <i class="fa-solid fa-users"></i> View All Users
+                </a>
+            </div>
         </div>
     </div>
 

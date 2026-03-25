@@ -220,11 +220,11 @@
             </a>
 
             <!-- 3. Special Trip -->
-            <a href="form.php?type=Special Trip" class="action-card">
+            <a href="form.php?type=Special" class="action-card">
                 <div class="icon-box">
                     <i class="fa-solid fa-star"></i>
                 </div>
-                <span class="card-title">Specials Trip</span>
+                <span class="card-title">Special Trip</span>
             </a>
 
         </div>

@@ -1280,19 +1280,8 @@ endif; ?>
     </div>
 
     <!-- DELETE CONFIRMATION MODAL -->
+    <!-- DELETE CONFIRMATION MODAL -->
     <div class="modal" id="delete-confirm-modal">
-        <div class="modal-content" style="max-width: 420px;">
-            <div class="delete-modal-body">
-                <div class="warn-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                <h2>Are you sure?</h2>
-                <p>This action is permanent and cannot be undone.</p>
-                <div class="delete-actions">
-                    <button type="button" class="cancel-btn" id="cancel-delete-btn">Cancel</button>
-                    <a id="confirm-delete-link" href="#">Delete</a>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- EDIT RESOURCE MODAL -->
     <div class="modal" id="edit-resource-modal">
