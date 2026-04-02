@@ -6,7 +6,9 @@ include '../includes/audit_log.php';
 // --- HANDLE SESSION CREATION ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_session'])) {
     $trip_type = mysqli_real_escape_string($conn, $_POST['trip_type']);
-    $trip_time = mysqli_real_escape_string($conn, $_POST['trip_time']);
+    $trip_time = isset($_POST['trip_time_manual']) && !empty($_POST['trip_time_manual']) 
+                 ? mysqli_real_escape_string($conn, $_POST['trip_time_manual']) 
+                 : mysqli_real_escape_string($conn, $_POST['trip_time']);
     $driver_id = (int)$_POST['driver_id'];
     $vehicle_id = (int)$_POST['vehicle_id'];
     $guard_id = (int)$_POST['guard_id'];
@@ -347,12 +349,17 @@ if (isset($_SESSION['message'])) {
                     </div>
                     <div class="form-group">
                         <label>Scheduled Time</label>
+                        <!-- Traditional Dropdown for Regular Trips -->
                         <select name="trip_time" id="trip_time_select" required>
                             <option value="">— Select Time —</option>
                             <?php while ($row = $departures->fetch_assoc()): ?>
-                                <option value="<?php echo htmlspecialchars($row['time_value']); ?>" data-trip-type="<?php echo $row['trip_type']; ?>"><?php echo htmlspecialchars($row['display_label']); ?></option>
+                                <option value="<?php echo htmlspecialchars($row['time_value']); ?>" data-trip-type="<?php echo $row['trip_type']; ?>">
+                                    <?php echo htmlspecialchars($row['display_label']); ?>
+                                </option>
                             <?php endwhile; ?>
                         </select>
+                        <!-- Manual Input for Special Trips (Hidden by default) -->
+                        <input type="text" name="trip_time_manual" id="trip_time_manual" placeholder="e.g. 10:30 AM or ASAP" style="display:none;" disabled>
                     </div>
                     <div class="form-group">
                         <label>Assigned Driver</label>
@@ -438,39 +445,60 @@ if (isset($_SESSION['message'])) {
             });
         }
 
-        // --- DEPARTURE TIME FILTERING ---
+        // --- DEPARTURE TIME FILTERING & MANUAL TOGGLE ---
         const tripTypeSelect = document.getElementById('trip_type_select');
         const tripTimeSelect = document.getElementById('trip_time_select');
+        const tripTimeManual = document.getElementById('trip_time_manual');
         const allTimeOptions = Array.from(tripTimeSelect.options).slice(1); // Exclude first placeholder option
 
         function filterTripTimes() {
             const selectedType = tripTypeSelect.value;
-            tripTimeSelect.value = ""; // Reset selection
+            
+            // Handle Special Trip: Show Input, Hide Dropdown
+            if (selectedType === 'Special') {
+                tripTimeSelect.style.display = 'none';
+                tripTimeSelect.disabled = true;
+                tripTimeSelect.removeAttribute('required');
 
-            allTimeOptions.forEach(opt => {
-                const optType = opt.getAttribute('data-trip-type');
-                let isMatch = false;
+                tripTimeManual.style.display = 'block';
+                tripTimeManual.disabled = false;
+                tripTimeManual.setAttribute('required', 'required');
+                tripTimeManual.focus(); // Auto focus for easier typing
+            } else {
+                // Regular Trip: Show Dropdown, Hide Input
+                tripTimeSelect.style.display = 'block';
+                tripTimeSelect.disabled = false;
+                tripTimeSelect.setAttribute('required', 'required');
+                tripTimeSelect.value = ""; 
 
-                if (selectedType === 'Incoming') {
-                    isMatch = (optType === 'Incoming' || optType === 'Both');
-                } else if (selectedType === 'Outgoing') {
-                    isMatch = (optType === 'Outgoing' || optType === 'Both');
-                } else if (selectedType === 'Special') {
-                    isMatch = (optType === 'Special');
-                }
+                tripTimeManual.style.display = 'none';
+                tripTimeManual.disabled = true;
+                tripTimeManual.removeAttribute('required');
 
-                if (isMatch) {
-                    opt.style.display = "";
-                    tripTimeSelect.appendChild(opt);
-                } else {
-                    opt.style.display = "none";
-                    // Note: In some browsers, hidden options might still be selectable via keyboard or if not removed from DOM.
-                    // Removing/re-appending is safer for consistent UX.
-                    if (opt.parentNode === tripTimeSelect) {
-                        tripTimeSelect.removeChild(opt);
+                // Filter dropdown options
+                allTimeOptions.forEach(opt => {
+                    const optType = opt.getAttribute('data-trip-type');
+                    let isMatch = false;
+
+                    if (selectedType === 'Incoming') {
+                        isMatch = (optType === 'Incoming' || optType === 'Both');
+                    } else if (selectedType === 'Outgoing') {
+                        isMatch = (optType === 'Outgoing' || optType === 'Both');
                     }
-                }
-            });
+
+                    if (isMatch) {
+                        opt.style.display = "";
+                        tripTimeSelect.appendChild(opt);
+                    } else {
+                        opt.style.display = "none";
+                        // Note: In some browsers, hidden options might still be selectable via keyboard or if not removed from DOM.
+                        // Removing/re-appending is safer for consistent UX.
+                        if (opt.parentNode === tripTimeSelect) {
+                            tripTimeSelect.removeChild(opt);
+                        }
+                    }
+                });
+            }
         }
 
         tripTypeSelect.addEventListener('change', filterTripTimes);

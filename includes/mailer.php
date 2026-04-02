@@ -23,7 +23,7 @@ function sendOTP($email, $otp_code)
         $mail->Port = 587; // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
 
         // --- EMAIL CONTENT ---
-        $mail->setFrom('no-reply@jhhshuttle.com', 'JHH Shuttle Admin');
+        $mail->setFrom('no-reply@jhhshuttle.com', 'John Hay Hotels Shuttle Monitoring System');
         $mail->addAddress($email);
 
         $mail->isHTML(true);

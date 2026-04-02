@@ -15,13 +15,30 @@ if (isset($_GET['delete_entry'])) {
 
 // --- SEARCH & FILTER LOGIC ---
 $search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
+$report_type = isset($_GET['report_type']) ? $_GET['report_type'] : '';
+$start_date = isset($_GET['start_date']) ? mysqli_real_escape_string($conn, $_GET['start_date']) : '';
+
 $where_clause = " WHERE 1=1 ";
 if ($search) {
     $where_clause .= " AND (e.employee_name LIKE '%$search%' OR e.department LIKE '%$search%' OR s.trip_type LIKE '%$search%' OR s.driver_name LIKE '%$search%' OR s.guard_name LIKE '%$search%') ";
 }
 
+$is_filtered = false;
+$filter_msg = "";
+
+if ($report_type === 'specific' && !empty($start_date)) {
+    $where_clause .= " AND DATE(e.created_at) = '$start_date' ";
+    $is_filtered = true;
+    $filter_msg = "Showing logs for exactly: " . date('M d, Y', strtotime($start_date));
+} elseif ($report_type === '15days' && !empty($start_date)) {
+    $end_date = date('Y-m-d', strtotime($start_date . ' + 14 days'));
+    $where_clause .= " AND DATE(e.created_at) BETWEEN '$start_date' AND '$end_date' ";
+    $is_filtered = true;
+    $filter_msg = "Showing 15-Day Report from " . date('M d, Y', strtotime($start_date)) . " to " . date('M d, Y', strtotime($end_date));
+}
+
 // --- PAGINATION ---
-$limit = 20;
+$limit = $is_filtered ? 500 : 20;
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 $offset = ($page - 1) * $limit;
 
@@ -240,32 +257,36 @@ if (isset($_SESSION['message'])) {
             color: #C8AA6E;
         }
 
-        /* --- PRINT STYLES --- */
+         /* --- PRINT STYLES --- */
         @media print {
             body {
                 background: #fff;
                 color: #000;
             }
 
-            .main-content {
-                margin-left: 0;
-                padding: 0;
-            }
-
+            /* HIDE SIDEBAR, TOGGLE, AND OTHER UI ELEMENTS */
+            .sidebar-container,
+            .mobile-nav-toggle,
             nav,
             .header-actions,
             .search-bar,
             .pagination,
             .delete-btn,
-            .sidebar,
             .no-print {
                 display: none !important;
+            }
+
+            /* ENSURE MAIN CONTENT USES FULL WIDTH */
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
             }
 
             .log-table {
                 border-spacing: 0;
                 border: 1px solid #eee;
                 margin-top: 30px;
+                width: 100%;
             }
 
             .log-table tr {
@@ -294,20 +315,152 @@ if (isset($_SESSION['message'])) {
         .print-header {
             display: none;
         }
+
+        /* --- REPORT MODAL --- */
+        .report-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .report-modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-top: 5px solid #2F4F2F;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .report-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .report-modal-header h3 {
+            margin: 0;
+            color: #2F4F2F;
+            font-size: 1.2rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #888;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-modal:hover { color: #e74c3c; }
+
+        .report-group {
+            margin-bottom: 20px;
+        }
+
+        .report-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .radio-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .radio-options label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .report-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            background: #2F4F2F;
+            color: #C8AA6E;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-generate:hover { background: #1f351f; }
+
+        .active-filter-badge {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: #2F4F2F;
+            border-left: 6px solid #2ecc71;
+            padding: 16px 36px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 9999;
+            animation: toastSlide 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: opacity 0.5s ease;
+        }
+
+        @keyframes toastSlide {
+            from { opacity: 0; top: -80px; }
+            to { opacity: 1; top: 40px; }
+        }
     </style>
 </head>
 
 <body>
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content">
-        <!-- Print Top Header -->
+   <div class="main-content">
         <div class="print-header">
-            <h2 style="margin-bottom: 5px;">Shuttle Monitoring System</h2>
-            <p style="margin-top: 0; color: #555;">Detailed Trip Logs Report</p>
+            <img src="../assets/css/logo.png" alt="John Hay Hotels Logo" style="max-width: 200px; height: auto; margin-bottom: 15px;">
+            <h2 style="margin-bottom: 5px;">Shuttle Service Monitoring of Trips</h2>
+            <?php if ($is_filtered): ?>
+                <p style="font-size: 1.1rem; color: #555; margin-top: 5px; font-weight: bold;"><?php echo $filter_msg; ?></p>
+            <?php endif; ?>
             <hr style="border: 1px solid #eee; margin: 20px 0;">
         </div>
-
         <div class="page-header no-print">
             <div>
                 <h1>Trip Logs</h1>
@@ -318,9 +471,16 @@ if (isset($_SESSION['message'])) {
                     <input type="text" name="search" placeholder="Search logs..." value="<?php echo htmlspecialchars($search); ?>">
                     <button type="submit" class="btn-action btn-search"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </form>
-                <button onclick="window.print()" class="btn-action btn-print"><i class="fa-solid fa-print"></i> Print Report</button>
+                <button type="button" onclick="openReportModal()" class="btn-action" style="background:#fff; color:#2F4F2F; border:1px solid #ddd;"><i class="fa-solid fa-filter"></i> Filter</button>
+                <button onclick="window.print()" class="btn-action btn-print"><i class="fa-solid fa-print"></i> Print</button>
             </div>
         </div>
+
+        <?php if ($is_filtered): ?>
+            <div id="filter-toast" class="active-filter-badge no-print">
+                <i class="fa-solid fa-check-circle"></i> <?php echo $filter_msg; ?>
+            </div>
+        <?php endif; ?>
 
         <table class="log-table">
             <thead>
@@ -387,8 +547,68 @@ if (isset($_SESSION['message'])) {
         <?php endif; ?>
     </div>
 
+    <!-- REPORT FILTER MODAL -->
+    <div id="reportModal" class="report-modal no-print">
+        <div class="report-modal-content">
+            <div class="report-modal-header">
+                <h3><i class="fa-solid fa-filter"></i> Filter Report</h3>
+                <button class="close-modal" onclick="closeReportModal()">&times;</button>
+            </div>
+            <form method="GET" action="logs.php">
+                <div class="radio-options">
+                    <label>
+                        <input type="radio" name="report_type" value="specific" checked onchange="updateDateLabel()"> Specific Date
+                    </label>
+                    <label>
+                        <input type="radio" name="report_type" value="15days" onchange="updateDateLabel()"> 15 Days Range
+                    </label>
+                </div>
+                <div class="report-group">
+                    <label id="dateLabel">Select Date</label>
+                    <input type="date" name="start_date" class="report-input" required>
+                </div>
+                <button type="submit" class="btn-generate"><i class="fa-solid fa-bolt"></i> Apply Filter</button>
+            </form>
+        </div>
+    </div>
+
     <!-- ADDED: The Javascript logic to make the custom modal work -->
     <script>
+        // --- AUTO HIDE FILTER TOAST ---
+        const filterToast = document.getElementById('filter-toast');
+        if (filterToast) {
+            setTimeout(() => {
+                filterToast.style.opacity = '0';
+                setTimeout(() => filterToast.remove(), 500); 
+            }, 5000);
+        }
+
+        // --- REPORT FILTER MODAL LOGIC ---
+        function openReportModal() {
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function updateDateLabel() {
+            const types = document.getElementsByName('report_type');
+            let selectedType = 'specific';
+            for (const radio of types) {
+                if (radio.checked) selectedType = radio.value;
+            }
+            document.getElementById('dateLabel').textContent = selectedType === '15days' ? 'Select Start Date' : 'Select Date';
+        }
+
+        // Close modal if user clicks outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('reportModal');
+            if (event.target == modal) {
+                closeReportModal();
+            }
+        }
+
         function confirmDelete(event, url) {
             // Prevent the link from firing right away
             event.preventDefault();

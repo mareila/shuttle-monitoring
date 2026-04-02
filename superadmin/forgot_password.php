@@ -7,53 +7,47 @@ $success = false;
 $error = "";
 $step = isset($_SESSION['reset_step']) ? $_SESSION['reset_step'] : 1;
 
-// NOTE FOR USER: Using 'manager' as default admin user
-$username = 'manager';
-
 // Step 1: Send OTP
 if (isset($_POST['send_otp_btn'])) {
     $email_input = mysqli_real_escape_string($conn, $_POST['email']);
     
-    // Check if email matches the admin
-    $sql = "SELECT email FROM admins WHERE username = '$username'";
+    // Look up the account by the email provided
+    $sql = "SELECT username, email FROM admins WHERE email = '$email_input'";
     $res = $conn->query($sql);
     
     if ($res && $res->num_rows > 0) {
         $row = $res->fetch_assoc();
+        $found_username = $row['username'];
         $saved_email = $row['email'];
         
-        if (empty($saved_email)) {
-            $error = "No recovery email is set for this account. Please contact an administrator.";
-        } else if ($email_input !== $saved_email) {
-            $error = "Incorrect email address.";
+        // Generate OTP
+        $otp = sprintf("%06d", mt_rand(100000, 999999));
+        $expiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+        
+        // Save OTP to database using the correct username
+        $conn->query("UPDATE admins SET otp_code = '$otp', otp_expiry = '$expiry' WHERE username = '$found_username'");
+        
+        // Send OTP Email
+        if (sendOTP($saved_email, $otp)) {
+            $_SESSION['reset_step'] = 2;
+            $_SESSION['reset_email'] = $saved_email;
+            $_SESSION['reset_username'] = $found_username;
+            header("Location: forgot_password.php");
+            exit();
         } else {
-            // Generate OTP
-            $otp = sprintf("%06d", mt_rand(100000, 999999));
-            $expiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
-            
-            // Save OTP to database
-            $conn->query("UPDATE admins SET otp_code = '$otp', otp_expiry = '$expiry' WHERE username = '$username'");
-            
-            // Send OTP Email
-            if (sendOTP($saved_email, $otp)) {
-                $_SESSION['reset_step'] = 2;
-                $_SESSION['reset_email'] = $saved_email;
-                header("Location: forgot_password.php");
-                exit();
-            } else {
-                $error = "Failed to send OTP email. Please check SMTP configuration.";
-            }
+            $error = "Failed to send OTP email. Please check SMTP configuration.";
         }
     } else {
-        $error = "Admin account not found.";
+        $error = "No account found with that email address.";
     }
 }
 
 // Step 2: Verify OTP
 if (isset($_POST['verify_otp_btn'])) {
     $otp_input = mysqli_real_escape_string($conn, $_POST['otp_code']);
+    $reset_username = mysqli_real_escape_string($conn, $_SESSION['reset_username'] ?? '');
     
-    $sql = "SELECT otp_code, otp_expiry FROM admins WHERE username = '$username'";
+    $sql = "SELECT otp_code, otp_expiry FROM admins WHERE username = '$reset_username'";
     $res = $conn->query($sql);
     
     if ($res && $res->num_rows > 0) {
@@ -61,7 +55,7 @@ if (isset($_POST['verify_otp_btn'])) {
         $saved_otp = $row['otp_code'];
         $expiry = $row['otp_expiry'];
         
-        if ($otp_input !== $saved_otp) {
+        if (empty($saved_otp) || $otp_input !== $saved_otp) {
             $error = "Invalid OTP code.";
         } else if (strtotime($expiry) < time()) {
             $error = "OTP has expired. Please start over.";
@@ -71,6 +65,9 @@ if (isset($_POST['verify_otp_btn'])) {
             header("Location: forgot_password.php");
             exit();
         }
+    } else {
+        $error = "Session expired or invalid. Please start again.";
+        $_SESSION['reset_step'] = 1;
     }
 }
 
@@ -78,6 +75,7 @@ if (isset($_POST['verify_otp_btn'])) {
 if (isset($_POST['reset_pass_btn'])) {
     $new_password = $_POST['new_password'];
     $confirm_password = $_POST['confirm_password'];
+    $reset_username = mysqli_real_escape_string($conn, $_SESSION['reset_username'] ?? '');
 
     if ($new_password !== $confirm_password) {
         $error = "Passwords do not match!";
@@ -86,13 +84,14 @@ if (isset($_POST['reset_pass_btn'])) {
     } else {
         $hashed_pass = password_hash($new_password, PASSWORD_DEFAULT);
         
-        // Update password and clear OTP
-        $update_sql = "UPDATE admins SET password = '$hashed_pass', otp_code = NULL, otp_expiry = NULL WHERE username = '$username'";
+        // Update password and clear OTP using the correct username
+        $update_sql = "UPDATE admins SET password = '$hashed_pass', otp_code = NULL, otp_expiry = NULL WHERE username = '$reset_username'";
         
         if ($conn->query($update_sql)) {
             $success = true;
             unset($_SESSION['reset_step']);
             unset($_SESSION['reset_email']);
+            unset($_SESSION['reset_username']);
         } else {
             $error = "Update failed. Please try again.";
         }
@@ -103,6 +102,7 @@ if (isset($_POST['reset_pass_btn'])) {
 if (isset($_GET['cancel'])) {
     unset($_SESSION['reset_step']);
     unset($_SESSION['reset_email']);
+    unset($_SESSION['reset_username']);
     header("Location: ../login.php");
     exit();
 }
@@ -169,6 +169,25 @@ if (isset($_GET['cancel'])) {
             transition: 0.3s;
         }
         input:focus { outline: none; border-color: #1A2D28; background: #fdfdfd; }
+
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-container input {
+            padding-right: 40px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.3s;
+        }
+        .toggle-password:hover {
+            color: #1A2D28;
+        }
 
         .btn-reset { 
             background: #1A2D28; color: #C5A059; padding: 14px; width: 100%; border: none;
@@ -267,11 +286,17 @@ if (isset($_GET['cancel'])) {
             <form method="POST">
                 <div class="form-group">
                     <label>New Password</label>
-                    <input type="password" name="new_password" placeholder="Min. 8 characters" required>
+                    <div class="password-container">
+                        <input type="password" name="new_password" placeholder="Min. 8 characters" required>
+                        <i class="fa-solid fa-eye toggle-password"></i>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Confirm Password</label>
-                    <input type="password" name="confirm_password" placeholder="Repeat new password" required>
+                    <div class="password-container">
+                        <input type="password" name="confirm_password" placeholder="Repeat new password" required>
+                        <i class="fa-solid fa-eye toggle-password"></i>
+                    </div>
                 </div>
                 <button type="submit" name="reset_pass_btn" class="btn-reset"><i class="fa-solid fa-key"></i> Update Password</button>
             </form>
@@ -280,6 +305,21 @@ if (isset($_GET['cancel'])) {
         <a href="?cancel=1" class="back-link">Cancel Reset</a>
     <?php endif; ?>
 </div>
+
+<script>
+    document.querySelectorAll('.toggle-password').forEach(function(icon) {
+        icon.addEventListener('click', function() {
+            const input = this.previousElementSibling;
+            if (input.getAttribute('type') === 'password') {
+                input.setAttribute('type', 'text');
+                this.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.setAttribute('type', 'password');
+                this.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+    });
+</script>
 
 </body>
 </html>

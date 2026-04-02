@@ -64,6 +64,7 @@ if (isset($_POST['login_btn'])) {
     <meta charset="UTF-8">
     <title>Admin Login - JHH Shuttle</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { 
             /* THE BACKGROUND IMAGE SETTINGS */
@@ -126,6 +127,28 @@ if (isset($_POST['login_btn'])) {
             outline: none;
             border-color: #1A2D28;
             box-shadow: 0 0 5px rgba(26, 45, 40, 0.2);
+        }
+
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-container input {
+            padding-right: 40px; /* Space for the icon */
+        }
+
+        #toggle-password {
+            position: absolute;
+            right: 12px;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.3s;
+        }
+
+        #toggle-password:hover {
+            color: #1A2D28;
         }
 
         button { 
@@ -199,7 +222,10 @@ if (isset($_POST['login_btn'])) {
         </div>
         <div class="form-group">
             <label style="text-align:left;">Password</label>
-            <input type="password" name="password" required>
+            <div class="password-container">
+                <input type="password" name="password" id="login-password" required>
+                <i class="fa-solid fa-eye" id="toggle-password"></i>
+            </div>
         </div>
         <button type="submit" name="login_btn" style="width:100%;">Login</button>
     </form>
@@ -208,6 +234,20 @@ if (isset($_POST['login_btn'])) {
     <a href="index.php" class="forgot-link">Home</a>
    
 </div>
+
+<script>
+    const togglePassword = document.querySelector('#toggle-password');
+    const password = document.querySelector('#login-password');
+
+    togglePassword.addEventListener('click', function (e) {
+        // toggle the type attribute
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        // toggle the eye / eye slash icon
+        this.classList.toggle('fa-eye-slash');
+        this.classList.toggle('fa-eye');
+    });
+</script>
 
 </body>
 </html>

@@ -1112,8 +1112,8 @@ if (isset($_SESSION['message'])) {
                         </div>
                     </div>
                     <div class="dropdown-footer">
-                        <button type="button" class="view-btn" data-modal-target="#update-email-modal" style="width: 100%; justify-content: center; padding: 10px; background: transparent; border: 1px solid #eee;">
-                            <i class="fa-solid fa-envelope" style="color: #2F4F2F; margin-right: 5px;"></i> Update Email
+                        <button type="button" class="view-btn" data-modal-target="#update-credentials-modal" style="width: 100%; justify-content: center; padding: 10px; background: transparent; border: 1px solid #eee;">
+                            <i class="fa-solid fa-user-pen" style="color: #2F4F2F; margin-right: 5px;"></i> Update Credentials
                         </button>
                     </div>
                 </div>
@@ -1249,23 +1249,27 @@ if (isset($_SESSION['message'])) {
             </div>
         </div>
 
-        <div class="modal" id="update-email-modal">
+        <div class="modal" id="update-credentials-modal">
             <div class="modal-content" style="max-width: 400px;">
                 <div class="modal-header">
-                    <h2><i class="fa-solid fa-envelope"></i> Update Email</h2>
+                    <h2><i class="fa-solid fa-user-pen"></i> Update Credentials</h2>
                     <button class="close-modal-btn">&times;</button>
                 </div>
                 <div class="modal-body" style="padding: 30px;">
                     <form method="post">
                         <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="new_username" required value="<?php echo htmlspecialchars($_SESSION['admin_name']); ?>" placeholder="admin">
+                        </div>
+                        <div class="form-group">
                             <label>Recovery Email Address</label>
-                            <input type="email" name="admin_email" required value="<?php echo htmlspecialchars($admin_email); ?>" placeholder="admin@jhhshuttle.com">
+                            <input type="email" name="new_email" value="<?php echo htmlspecialchars($admin_email); ?>" placeholder="admin@jhhshuttle.com">
                         </div>
                         <div style="font-size: 0.75rem; color: #888; margin-bottom: 25px;">
                             <i class="fa-solid fa-shield-halved" style="color:#C8AA6E;"></i> This email will be used to send OTP codes if you forget your password.
                         </div>
-                        <button type="submit" name="update_admin_email" class="submit-btn">
-                            <i class="fa-solid fa-save"></i> Save Email
+                        <button type="submit" name="update_credentials" class="submit-btn">
+                            <i class="fa-solid fa-save"></i> Save Credentials
                         </button>
                     </form>
                 </div>
