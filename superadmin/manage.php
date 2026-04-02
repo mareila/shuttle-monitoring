@@ -74,6 +74,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             }
         }
     }
+    elseif (isset($_GET['delete_department'])) {
+        $id = (int)$_GET['delete_department'];
+        if ($conn->query("DELETE FROM departments WHERE id=$id")) {
+            $message = "Department deleted.";
+            logActivity($conn, 'delete', "Deleted department (ID: $id)");
+        }
+        else {
+            $message = "Error.";
+            $is_error = true;
+        }
+    }
     if (!empty($message)) {
         $_SESSION['message'] = $message;
         $_SESSION['is_error'] = $is_error;
@@ -121,6 +132,9 @@ if (isset($_POST['add_resource'])) {
         $email = mysqli_real_escape_string($conn, $_POST['user_email'] ?? '');
         $sql = "INSERT INTO admins (username, password, email) VALUES ('$val1', '$hash', '$email')";
     }
+    elseif ($type == 'department') {
+        $sql = "INSERT INTO departments (name) VALUES ('$val1')";
+    }
 
     if ($conn->query($sql) === TRUE) {
         $message = "New " . ucfirst($type) . " added successfully!";
@@ -152,7 +166,29 @@ if (isset($_POST['update_resource'])) {
         $sql = "UPDATE vehicles SET plate_number='$plate' WHERE id=$edit_id";
     } elseif ($edit_type == 'guard') {
         $name = mysqli_real_escape_string($conn, $_POST['edit_value1']);
-        $sql = "UPDATE guards SET name='$name' WHERE id=$edit_id";
+        $sig_update_sql = "";
+        
+        if (isset($_FILES['edit_sig_file']) && $_FILES['edit_sig_file']['error'] == 0) {
+            $ext = pathinfo($_FILES['edit_sig_file']['name'], PATHINFO_EXTENSION);
+            $sig_filename = 'sig_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
+            
+            $target_dir = "../assets/signatures/";
+            if (!is_dir($target_dir)) {
+                mkdir($target_dir, 0777, true);
+            }
+            
+            if (move_uploaded_file($_FILES['edit_sig_file']['tmp_name'], $target_dir . $sig_filename)) {
+                // Optional: Delete old signature file
+                $old_sig_res = $conn->query("SELECT signature_file FROM guards WHERE id=$edit_id");
+                if ($old_sig_res && $old_row = $old_sig_res->fetch_assoc()) {
+                    if (!empty($old_row['signature_file']) && file_exists($target_dir . $old_row['signature_file'])) {
+                        unlink($target_dir . $old_row['signature_file']);
+                    }
+                }
+                $sig_update_sql = ", signature_file='$sig_filename'";
+            }
+        }
+        $sql = "UPDATE guards SET name='$name' $sig_update_sql WHERE id=$edit_id";
     } elseif ($edit_type == 'departure') {
         $time_val = mysqli_real_escape_string($conn, $_POST['edit_value1']);
         $display = mysqli_real_escape_string($conn, $_POST['edit_value2']);
@@ -176,6 +212,10 @@ if (isset($_POST['update_resource'])) {
         } else {
             $sql = "UPDATE admins SET username='$username', email='$email' WHERE id=$edit_id";
         }
+    }
+    elseif ($edit_type == 'department') {
+        $name = mysqli_real_escape_string($conn, $_POST['edit_value1']);
+        $sql = "UPDATE departments SET name='$name' WHERE id=$edit_id";
     }
 
     if (isset($sql) && $conn->query($sql) === TRUE) {
@@ -298,12 +338,14 @@ $vehicles = $conn->query("SELECT * FROM vehicles ORDER BY plate_number ASC");
 $guards = $conn->query("SELECT * FROM guards ORDER BY name ASC");
 $departures = $conn->query("SELECT * FROM departure_times ORDER BY time_value ASC");
 $users_res = $conn->query("SELECT * FROM admins ORDER BY username ASC");
+$departments_res = $conn->query("SELECT * FROM departments ORDER BY name ASC");
 
 $driver_count = $drivers->num_rows;
 $vehicle_count = $vehicles->num_rows;
 $guard_count = $guards->num_rows;
 $departure_count = $departures->num_rows;
 $user_count = $users_res->num_rows;
+$dept_count = $departments_res->num_rows;
 
 // Fetch current admin info for the profile dropdown
 $admin_email = "";
@@ -1086,6 +1128,14 @@ endif; ?>
                             </div>
                             <i class="fa-solid fa-chevron-right btn-arrow"></i>
                         </button>
+                        <button class="view-btn" data-modal-target="#departments-modal">
+                            <div class="btn-icon brown"><i class="fa-solid fa-building"></i></div>
+                            <div class="btn-text">
+                                <div class="label">Departments</div>
+                                <div class="count"><?php echo $dept_count; ?> registered</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right btn-arrow"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1107,6 +1157,7 @@ endif; ?>
                                 <option value="vehicle">Vehicle</option>
                                 <option value="guard">Guard</option>
                                 <option value="departure">Departure Time</option>
+                                <option value="department">Department</option>
                                 <option value="user">User / Admin</option>
                             </select>
                         </div>
@@ -1133,6 +1184,7 @@ endif; ?>
                                     <option value="Both">Both (Incoming & Outgoing)</option>
                                     <option value="Incoming">Incoming Only</option>
                                     <option value="Outgoing">Outgoing Only</option>
+                                    <option value="Special">Special Only</option>
                                 </select>
                             </div>
                         </div>
@@ -1304,7 +1356,7 @@ if ($guards->num_rows > 0):
         endif; ?>
                                 </div>
                                 <div class="item-actions">
-                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'guard', <?php echo $row['id']; ?>, '<?php echo addslashes($row['name']); ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'guard', <?php echo $row['id']; ?>, '<?php echo addslashes($row['name']); ?>', '<?php echo addslashes($row['signature_file']); ?>')"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_guard=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
                                 </div>
                             </li>
@@ -1346,6 +1398,40 @@ if ($departures->num_rows > 0):
     endwhile;
 else: ?>
                         <li class="empty-list"><i class="fa-solid fa-clock"></i><p>No departure times registered</p></li>
+                    <?php
+endif; ?>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal" id="departments-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-building"></i> Departments</h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <ul class="resource-list">
+                    <?php $departments_res->data_seek(0);
+$i = 1;
+if ($departments_res->num_rows > 0):
+    while ($row = $departments_res->fetch_assoc()): ?>
+                            <li>
+                                <div class="item-info">
+                                    <span class="item-number"><?php echo $i++; ?></span>
+                                    <span class="item-name"><?php echo htmlspecialchars($row['name']); ?></span>
+                                </div>
+                                <div class="item-actions">
+                                    <a href="#" class="edit-btn-resource" onclick="openEditResource(event, 'department', <?php echo $row['id']; ?>, '<?php echo addslashes($row['name']); ?>')"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#" class="delete-btn" onclick="showDeletePrompt(event, 'manage.php?delete_department=<?php echo $row['id']; ?>')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </li>
+                        <?php
+    endwhile;
+else: ?>
+                        <li class="empty-list"><i class="fa-solid fa-building-circle-exclamation"></i><p>No departments registered</p></li>
                     <?php
 endif; ?>
                 </ul>
@@ -1414,12 +1500,21 @@ endif; ?>
                 <button class="close-modal-btn">&times;</button>
             </div>
             <div class="modal-body" style="padding: 30px;">
-                <form method="post" id="edit-resource-form">
+                <form method="post" id="edit-resource-form" enctype="multipart/form-data">
                     <input type="hidden" name="edit_type" id="edit_res_type">
                     <input type="hidden" name="edit_id" id="edit_res_id">
                     <div class="form-group" id="edit_field1_group">
                         <label id="edit_field1_label">Name</label>
                         <input type="text" name="edit_value1" id="edit_res_value1" required>
+                    </div>
+                    <div class="form-group" id="edit_sig_group" style="display:none;">
+                        <label>Current Signature</label>
+                        <div id="current_sig_preview" style="margin-bottom: 10px; border: 1px solid #eee; padding: 10px; border-radius: 8px; text-align: center; background: #fafafa;">
+                            <img src="" id="edit_sig_img" style="max-width: 100%; max-height: 100px; display: none;">
+                            <span id="no_sig_text" style="color: #ccc; font-style: italic;">No signature uploaded</span>
+                        </div>
+                        <label>Upload New Signature (Image)</label>
+                        <input type="file" name="edit_sig_file" id="edit_sig_input" accept="image/*">
                     </div>
                     <div class="form-group" id="edit_field2_group" style="display:none;">
                         <label id="edit_field2_label">Display Label</label>
@@ -1431,6 +1526,7 @@ endif; ?>
                             <option value="Both">Both (Incoming & Outgoing)</option>
                             <option value="Incoming">Incoming Only</option>
                             <option value="Outgoing">Outgoing Only</option>
+                            <option value="Special">Special Only</option>
                         </select>
                     </div>
                     <button type="submit" name="update_resource" class="submit-btn" style="margin-top: 15px;">
@@ -1549,12 +1645,33 @@ endif; ?>
         document.getElementById('edit_res_value1').value = value1;
         document.getElementById('edit_res_value1').type = 'text';
         
-        var titles = { driver: 'Edit Driver', vehicle: 'Edit Vehicle', guard: 'Edit Guard', user: 'Edit User' };
-        var labels = { driver: 'Driver Name', vehicle: 'Plate Number', guard: 'Guard Name', user: 'Username' };
+        // Reset signature group
+        document.getElementById('edit_sig_group').style.display = 'none';
+        document.getElementById('edit_sig_input').value = '';
+        document.getElementById('edit_sig_input').disabled = true;
+        
+        var titles = { driver: 'Edit Driver', vehicle: 'Edit Vehicle', guard: 'Edit Guard', user: 'Edit User', department: 'Edit Department' };
+        var labels = { driver: 'Driver Name', vehicle: 'Plate Number', guard: 'Guard Name', user: 'Username', department: 'Department Name' };
         
         document.getElementById('edit-modal-title').textContent = titles[type] || 'Edit';
         document.getElementById('edit_field1_label').textContent = labels[type] || 'Value';
         
+        if (type === 'guard') {
+            document.getElementById('edit_sig_group').style.display = 'block';
+            document.getElementById('edit_sig_input').disabled = false;
+            var sigImg = document.getElementById('edit_sig_img');
+            var noSigText = document.getElementById('no_sig_text');
+            
+            if (value2 && value2.trim() !== '') {
+                sigImg.src = '../assets/signatures/' + value2;
+                sigImg.style.display = 'inline-block';
+                noSigText.style.display = 'none';
+            } else {
+                sigImg.style.display = 'none';
+                noSigText.style.display = 'inline-block';
+            }
+        }
+
         if (type === 'user') {
             document.getElementById('edit_field2_group').style.display = 'block';
             document.getElementById('edit_field2_label').textContent = 'Email';

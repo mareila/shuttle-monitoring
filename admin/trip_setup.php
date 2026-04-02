@@ -11,7 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_session'])) {
     $vehicle_id = (int)$_POST['vehicle_id'];
     $guard_id = (int)$_POST['guard_id'];
 
-    // Fetch names and signatures for recording
     $driver_res = $conn->query("SELECT name FROM drivers WHERE id=$driver_id");
     $vehicle_res = $conn->query("SELECT plate_number FROM vehicles WHERE id=$vehicle_id");
     $guard_res = $conn->query("SELECT name, signature_file FROM guards WHERE id=$guard_id");
@@ -23,10 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_session'])) {
         $guard_name = $guard_data['name'];
         $guard_sig = $guard_data['signature_file'];
 
-        // Deactivate existing sessions of the same type
         $conn->query("UPDATE trip_sessions SET status='inactive' WHERE trip_type='$trip_type' AND status='active'");
 
-        // Insert new active session
         $sql = "INSERT INTO trip_sessions (trip_type, trip_time, driver_name, plate_number, guard_name, guard_sig, status) 
                 VALUES ('$trip_type', '$trip_time', '$driver', '$plate', '$guard_name', '$guard_sig', 'active')";
 
@@ -60,14 +57,12 @@ if (isset($_GET['deactivate'])) {
     exit();
 }
 
-// --- FETCH DATA ---
 $active_sessions = $conn->query("SELECT * FROM trip_sessions WHERE status='active' ORDER BY trip_type ASC");
 $drivers = $conn->query("SELECT * FROM drivers ORDER BY name ASC");
 $vehicles = $conn->query("SELECT * FROM vehicles ORDER BY plate_number ASC");
 $guards = $conn->query("SELECT * FROM guards ORDER BY name ASC");
 $departures = $conn->query("SELECT * FROM departure_times ORDER BY time_value ASC");
 
-// Message Handling
 $session_message = '';
 $session_is_error = false;
 if (isset($_SESSION['message'])) {
@@ -79,56 +74,250 @@ if (isset($_SESSION['message'])) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Trip Setup - Shuttle Monitoring</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f2da; color: #2F4F2F; margin: 0; }
-        .main-content { margin-left: 280px; padding: 50px 60px; min-height: 100vh; box-sizing: border-box; }
-        .page-header h1 { font-weight: 800; font-size: 3rem; margin: 0; }
-        .page-header p { color: #888; font-size: 0.95rem; margin-top: 5px; }
-        
-        .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px; }
-        .card { background: #fff; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); padding: 30px; border: 1px solid rgba(0,0,0,0.05); position: relative; }
-        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #2F4F2F, #C8AA6E); border-radius: 18px 18px 0 0; }
-        .card-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
-        .card-title i { color: #C8AA6E; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f2da;
+            color: #2F4F2F;
+            margin: 0;
+        }
 
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #888; margin-bottom: 8px; }
-        .form-group select, .form-group input { width: 100%; padding: 12px 15px; border-radius: 10px; border: 2px solid #eee; background: #fafafa; font-family: inherit; }
-        .form-group select:focus, .form-group input:focus { border-color: #C8AA6E; outline: none; background: #fff; }
+        .main-content {
+            margin-left: 280px;
+            padding: 50px 60px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
 
-        .btn-submit { background: #2F4F2F; color: #C8AA6E; border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; transition: 0.3s; }
-        .btn-submit:hover { background: #1A2D28; color: #fff; }
+        .page-header h1 {
+            font-weight: 800;
+            font-size: 3rem;
+            margin: 0;
+        }
 
-        .active-list { list-style: none; padding: 0; margin: 0; }
-        .active-item { background: #fdfbf4; border: 1px solid #f0ebd6; border-radius: 12px; padding: 20px; margin-bottom: 15px; position: relative; transition: 0.3s; }
-        .active-item:hover { border-color: #C8AA6E; transform: translateX(5px); }
-        .type-badge { display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
-        .badge-incoming { background: #e8f5e9; color: #2e7d32; }
-        .badge-outgoing { background: #fff3e0; color: #e65100; }
-        .badge-special { background: #f3e5f5; color: #7b1fa2; }
-        
-        .item-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.85rem; }
-        .item-details div span { color: #888; font-weight: 600; display: block; font-size: 0.7rem; text-transform: uppercase; }
-        .deactivate-btn { position: absolute; top: 20px; right: 20px; color: #e74c3c; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
-        .deactivate-btn:hover { color: #c0392b; }
+        .page-header p {
+            color: #888;
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
 
-        .toast-modal { position: fixed; top: 40px; left: 50%; transform: translateX(-50%); padding: 16px 36px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.2); font-size: 1rem; font-weight: 700; z-index: 9999; border-left: 6px solid; }
-        .toast-modal.success { background: #fff; color: #2F4F2F; border-left-color: #2ecc71; }
-        .toast-modal.error { background: #fff; color: #c0392b; border-left-color: #e74c3c; }
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
 
-        @media (max-width: 1024px) { .main-content { margin-left: 0; padding: 20px; } .setup-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #2F4F2F, #C8AA6E);
+            border-radius: 18px 18px 0 0;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: #C8AA6E;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #eee;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: #C8AA6E;
+            outline: none;
+            background: #fff;
+        }
+
+        .btn-submit {
+            background: #2F4F2F;
+            color: #C8AA6E;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            width: 100%;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #1A2D28;
+            color: #fff;
+        }
+
+        .active-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .active-item {
+            background: #fdfbf4;
+            border: 1px solid #f0ebd6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .active-item:hover {
+            border-color: #C8AA6E;
+            transform: translateX(5px);
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .badge-incoming {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-outgoing {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-special {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .item-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .item-details div span {
+            color: #888;
+            font-weight: 600;
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .deactivate-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #e74c3c;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .deactivate-btn:hover {
+            color: #c0392b;
+        }
+
+        /* Your Original Toast Design */
+        .toast-modal {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 36px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            font-size: 1rem;
+            font-weight: 700;
+            z-index: 9999;
+            border-left: 6px solid;
+            transition: opacity 0.5s ease;
+        }
+
+        .toast-modal.success {
+            background: #fff;
+            color: #2F4F2F;
+            border-left-color: #2ecc71;
+        }
+
+        .toast-modal.error {
+            background: #fff;
+            color: #c0392b;
+            border-left-color: #e74c3c;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .setup-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
+
 <body>
     <?php include '../includes/sidebar.php'; ?>
 
     <?php if ($session_message): ?>
-        <div class="toast-modal <?php echo $session_is_error ? 'error' : 'success'; ?>"><?php echo $session_message; ?></div>
+        <div id="toast" class="toast-modal <?php echo $session_is_error ? 'error' : 'success'; ?>"><?php echo $session_message; ?></div>
     <?php endif; ?>
 
     <div class="main-content">
@@ -138,66 +327,36 @@ if (isset($_SESSION['message'])) {
         </div>
 
         <div class="setup-grid">
-            <!-- CREATE NEW SESSION -->
             <div class="card">
                 <div class="card-title"><i class="fa-solid fa-plus-circle"></i> Create Active Session</div>
                 <form method="POST">
-                    <div class="form-group">
-                        <label>Trip Type</label>
-                        <select name="trip_type" required>
+                    <div class="form-group"><label>Trip Type</label><select name="trip_type" id="trip_type_select" required>
                             <option value="Incoming">Incoming Trip</option>
                             <option value="Outgoing">Outgoing Trip</option>
                             <option value="Special">Special Trip</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Scheduled Time</label>
-                        <select name="trip_time" required>
-                            <option value="">— Select Time —</option>
-                            <?php while($row = $departures->fetch_assoc()): ?>
-                                <option value="<?php echo htmlspecialchars($row['time_value']); ?>"><?php echo htmlspecialchars($row['display_label']); ?></option>
-                            <?php endwhile; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Assigned Driver</label>
-                        <select name="driver_id" required>
-                            <option value="">— Select Driver —</option>
-                            <?php while($row = $drivers->fetch_assoc()): ?>
-                                <option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['name']); ?></option>
-                            <?php endwhile; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Vehicle Plate</label>
-                        <select name="vehicle_id" required>
-                            <option value="">— Select Plate —</option>
-                            <?php while($row = $vehicles->fetch_assoc()): ?>
-                                <option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['plate_number']); ?></option>
-                            <?php endwhile; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Guard on Duty</label>
-                        <select name="guard_id" required>
-                            <option value="">— Select Guard —</option>
-                            <?php while($row = $guards->fetch_assoc()): ?>
-                                <option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['name']); ?></option>
-                            <?php endwhile; ?>
-                        </select>
-                    </div>
+                        </select></div>
+                    <div class="form-group"><label>Scheduled Time</label><select name="trip_time" id="trip_time_select" required>
+                            <option value="">— Select Time —</option><?php while ($row = $departures->fetch_assoc()): ?><option value="<?php echo htmlspecialchars($row['time_value']); ?>" data-trip-type="<?php echo $row['trip_type']; ?>"><?php echo htmlspecialchars($row['display_label']); ?></option><?php endwhile; ?>
+                        </select></div>
+                    <div class="form-group"><label>Assigned Driver</label><select name="driver_id" required>
+                            <option value="">— Select Driver —</option><?php while ($row = $drivers->fetch_assoc()): ?><option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['name']); ?></option><?php endwhile; ?>
+                        </select></div>
+                    <div class="form-group"><label>Vehicle Plate</label><select name="vehicle_id" required>
+                            <option value="">— Select Plate —</option><?php while ($row = $vehicles->fetch_assoc()): ?><option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['plate_number']); ?></option><?php endwhile; ?>
+                        </select></div>
+                    <div class="form-group"><label>Guard on Duty</label><select name="guard_id" required>
+                            <option value="">— Select Guard —</option><?php while ($row = $guards->fetch_assoc()): ?><option value="<?php echo $row['id']; ?>"><?php echo htmlspecialchars($row['name']); ?></option><?php endwhile; ?>
+                        </select></div>
                     <button type="submit" name="create_session" class="btn-submit">Activate Trip Session</button>
                 </form>
             </div>
-
-            <!-- ACTIVE SESSIONS -->
             <div class="card">
                 <div class="card-title"><i class="fa-solid fa-signal"></i> Active Sessions</div>
                 <div class="active-list">
                     <?php if ($active_sessions && $active_sessions->num_rows > 0): ?>
                         <?php while ($session = $active_sessions->fetch_assoc()): ?>
                             <div class="active-item">
-                                <a href="?deactivate=<?php echo $session['id']; ?>" class="deactivate-btn" onclick="return confirm('Deactivate this session?')"><i class="fa-solid fa-power-off"></i></a>
+                                <a href="?deactivate=<?php echo $session['id']; ?>" class="deactivate-btn" onclick="confirmDeactivate(event, this.href)"><i class="fa-solid fa-power-off"></i></a>
                                 <span class="type-badge badge-<?php echo strtolower($session['trip_type']); ?>"><?php echo $session['trip_type']; ?></span>
                                 <div class="item-details">
                                     <div><span>Time:</span> <strong><?php echo htmlspecialchars($session['trip_time']); ?></strong></div>
@@ -208,14 +367,80 @@ if (isset($_SESSION['message'])) {
                             </div>
                         <?php endwhile; ?>
                     <?php else: ?>
-                        <div style="text-align: center; color: #ccc; padding: 40px;">
-                            <i class="fa-solid fa-hourglass-empty" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
-                            No active trip sessions
-                        </div>
+                        <div style="text-align: center; color: #ccc; padding: 40px;"><i class="fa-solid fa-hourglass-empty" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>No active trip sessions</div>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        // 5 Second Auto-Hide Logic
+        const toast = document.getElementById('toast');
+        if (toast) {
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.remove();
+                }, 500);
+            }, 5000);
+        }
+
+        function confirmDeactivate(event, url) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Deactivate this session?',
+                text: "It will no longer be available for employee entry.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74c3c',
+                cancelButtonColor: '#2F4F2F',
+                confirmButtonText: 'Yes, deactivate it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        }
+
+        // --- DEPARTURE TIME FILTERING ---
+        const tripTypeSelect = document.getElementById('trip_type_select');
+        const tripTimeSelect = document.getElementById('trip_time_select');
+        const allTimeOptions = Array.from(tripTimeSelect.options).slice(1); // Exclude first placeholder option
+
+        function filterTripTimes() {
+            const selectedType = tripTypeSelect.value;
+            tripTimeSelect.value = ""; // Reset selection
+
+            allTimeOptions.forEach(opt => {
+                const optType = opt.getAttribute('data-trip-type');
+                let isMatch = false;
+
+                if (selectedType === 'Incoming') {
+                    isMatch = (optType === 'Incoming' || optType === 'Both');
+                } else if (selectedType === 'Outgoing') {
+                    isMatch = (optType === 'Outgoing' || optType === 'Both');
+                } else if (selectedType === 'Special') {
+                    isMatch = (optType === 'Special');
+                }
+
+                if (isMatch) {
+                    opt.style.display = "";
+                    tripTimeSelect.appendChild(opt);
+                } else {
+                    opt.style.display = "none";
+                    if (opt.parentNode === tripTimeSelect) {
+                        tripTimeSelect.removeChild(opt);
+                    }
+                }
+            });
+        }
+
+        tripTypeSelect.addEventListener('change', filterTripTimes);
+        
+        // Run once on load
+        window.addEventListener('DOMContentLoaded', filterTripTimes);
+    </script>
 </body>
+
 </html>

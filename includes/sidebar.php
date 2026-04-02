@@ -1,16 +1,15 @@
 <!-- includes/sidebar.php -->
-<!-- includes/sidebar.php -->
 <style>
     .sidebar-container {
-        width: 280px;
-        background-color: #E2D7C6;
+        width: 280px; 
+        background-color: #E2D7C6; 
         height: 100vh;
         position: fixed;
         left: 0;
         top: 0;
         display: flex;
         flex-direction: column;
-        padding: 20px;
+        padding: 20px; 
         box-sizing: border-box;
         z-index: 2000;
         box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
@@ -78,17 +77,16 @@
     }
 
     .sidebar-logo {
-        text-align: center;
-        margin-bottom: 10px;
-        padding: 10px 10px;
+        text-align: center; 
+        margin-bottom: 30px;
     }
 
     .sidebar-logo img {
-        width: 100%;
-        max-width: 300px;
+        width: 140px; 
+        max-width: 100%;
         height: auto;
         display: block;
-        margin: 0 auto;
+        margin: 0 auto; 
         mix-blend-mode: multiply;
         transition: transform 0.3s ease;
     }
@@ -100,7 +98,7 @@
     .sidebar-nav {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px; 
         flex-grow: 1;
     }
 
@@ -108,63 +106,75 @@
         display: flex;
         align-items: center;
         text-decoration: none;
-        padding: 15px 25px;
-        /* UPDATED: Changed to Segoe UI to match your main system */
+        padding: 12px 18px; 
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 16px;
-        /* FORCED WEIGHT: This ensures it is always bold on every page */
+        font-size: 14px; 
         font-weight: 700 !important;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        color: #7D6B2D;
-        border-radius: 25px;
+        text-transform: uppercase; 
+        letter-spacing: 0.5px;
+        color: #7D6B2D; 
+        border-radius: 8px; 
         transition: all 0.3s ease;
-        border: 1px solid transparent;
+        border: 1.5px solid transparent;
+        box-sizing: border-box; /* Ensures padding stays inside the width */
     }
 
     .nav-item i {
         margin-right: 15px;
-        font-size: 18px;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
     }
 
     /* ACTIVE STATE */
     .nav-item.active {
         border: 1.5px solid #A68B8B !important;
-        /* Slightly thicker border for visibility */
         background-color: rgba(255, 255, 255, 0.2);
         color: #5d4f1f;
-        /* Darker gold when active */
     }
 
+    /* HOVER STATE */
     .nav-item:hover {
         background-color: rgba(255, 255, 255, 0.3);
     }
 
     .sidebar-footer {
         margin-top: auto;
-        padding-bottom: 20px;
+        padding-bottom: 10px;
+        width: 100%; /* Ensures footer matches container */
     }
 
+    /* FIXED LOGOUT BUTTON */
     .btn-logout {
         display: flex;
-        width: 100%;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: center;
-        gap: 10px;
-        background-color: #2F4F2F;
-        color: white;
-        padding: 15px 0;
-        border-radius: 10px;
+        width: 100%;
+        box-sizing: border-box; /* THIS FIXES THE OVERFLOW ERROR */
+        background-color: transparent; 
+        color: #7D6B2D; 
+        padding: 12px 18px;
+        border-radius: 8px;
         text-decoration: none;
         font-family: 'Segoe UI', sans-serif;
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: 1px;
+        font-size: 14px;
+        font-weight: 700 !important;
+        text-transform: uppercase; /* Match other menu items */
+        letter-spacing: 0.5px;
         transition: 0.3s;
+        border: 1.5px solid transparent;
+    }
+
+    .btn-logout i {
+        margin-right: 15px;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
     }
 
     .btn-logout:hover {
-        background-color: #1a331a;
+        background-color: rgba(255, 255, 255, 0.3); 
+        color: #5d4f1f;
     }
 </style>
 

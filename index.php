@@ -5,10 +5,10 @@
 
 <style>
     /* --- PREMIUM HOTEL AESTHETIC --- */
-    
+
     body {
-        background: linear-gradient(rgba(26, 57, 50, 0.88), rgba(20, 40, 35, 0.88)), 
-                    url('assets/css/bg.jpg'); 
+        background: linear-gradient(rgba(26, 57, 50, 0.6), rgba(20, 40, 35, 0.6)),
+            url('assets/css/bg.jpg');
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
@@ -22,10 +22,10 @@
 
     /* HEADER: Seamless integration with header.php */
     nav {
-        background: rgba(26, 45, 40, 0.95) !important; 
+        background: rgba(26, 45, 40, 0.95) !important;
         backdrop-filter: blur(10px);
-        border-bottom: 3px solid #C8AA6E !important; 
-        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        border-bottom: 3px solid #C8AA6E !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         height: 90px !important;
         display: flex !important;
         justify-content: space-between !important;
@@ -38,20 +38,22 @@
     }
 
     /* Styles to ensure the logo from header.php displays correctly */
-    .nav-brand, .logo-container {
+    .nav-brand,
+    .logo-container {
         display: flex;
         align-items: center;
         gap: 15px;
         text-decoration: none;
     }
 
-    .header-logo, .nav-logo {
+    .header-logo,
+    .nav-logo {
         height: 60px !important;
         width: auto !important;
         display: block !important;
         transition: transform 0.3s ease;
     }
-    
+
     .nav-brand:hover .header-logo {
         transform: scale(1.05);
     }
@@ -67,7 +69,9 @@
         transition: color 0.3s;
     }
 
-    .nav-links a:hover { color: #C8AA6E !important; }
+    .nav-links a:hover {
+        color: #C8AA6E !important;
+    }
 
     /* Main Container */
     .landing-wrapper {
@@ -79,7 +83,7 @@
     }
 
     .main-card {
-        background: transparent; 
+        background: transparent;
         width: 100%;
         max-width: 1100px;
         text-align: center;
@@ -87,8 +91,15 @@
     }
 
     @keyframes fadeInDown {
-        from { opacity: 0; transform: translateY(-30px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     .main-card h1 {
@@ -99,7 +110,7 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 2px;
-        text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
     }
 
     .main-card p {
@@ -109,7 +120,7 @@
         line-height: 1.8;
         max-width: 850px;
         font-weight: 300;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .options-grid {
@@ -120,41 +131,31 @@
     }
 
     /* ACTION CARDS: Glassmorphism & Hover Effects */
+    /* ACTION CARDS: Frosted Glass / Glassmorphism */
     .action-card {
         display: block;
         text-decoration: none;
-        background: linear-gradient(145deg, rgba(26, 45, 40, 0.9), rgba(47, 79, 47, 0.9));
-        backdrop-filter: blur(15px);
+        /* The Glassmorphism Effect */
+        background: rgba(255, 255, 255, 0.05); /* Very light semi-transparent white */
+        backdrop-filter: blur(15px); /* This creates the "frost" */
+        -webkit-backdrop-filter: blur(15px); /* Safari support */
         padding: 50px 30px;
         border-radius: 24px;
-        border: 1px solid rgba(200, 170, 110, 0.15);
-        border-bottom: 5px solid #C8AA6E;
+        /* Subtle border to define the edge of the glass */
+        border: 1px solid rgba(255, 255, 255, 0.2); 
+        border-bottom: 5px solid rgba(200, 170, 110, 0.5);
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         position: relative;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
         overflow: hidden;
     }
 
-    /* Shimmer effect inside card */
-    .action-card::after {
-        content: '';
-        position: absolute;
-        top: 0; left: -100%;
-        width: 50%; height: 100%;
-        background: linear-gradient(to right, transparent, rgba(200, 170, 110, 0.05), transparent);
-        transform: skewX(-20deg);
-        transition: 0.6s;
-    }
-
+    /* Hover State for Frosted Glass */
     .action-card:hover {
         transform: translateY(-12px);
-        border-color: rgba(200, 170, 110, 0.4);
-        box-shadow: 0 30px 60px rgba(0,0,0,0.4);
-        background: linear-gradient(145deg, rgba(36, 55, 50, 0.95), rgba(57, 89, 57, 0.95));
-    }
-
-    .action-card:hover::after {
-        left: 150%;
+        background: rgba(255, 255, 255, 0.1); /* Gets slightly brighter on hover */
+        border-color: rgba(200, 170, 110, 0.6);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
 
     .icon-box {
@@ -200,7 +201,7 @@
         <p>Select a transaction type to proceed.</p>
 
         <div class="options-grid">
-            
+
             <!-- 1. Incoming -->
             <a href="form.php?type=Incoming" class="action-card">
                 <div class="icon-box">

@@ -50,70 +50,267 @@ if (isset($_SESSION['message'])) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Trip Logs - Shuttle Monitoring</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f2da; color: #2F4F2F; margin: 0; }
-        .main-content { margin-left: 280px; padding: 50px 60px; min-height: 100vh; transition: 0.3s; }
-        
-        /* --- HEADER --- */
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-        .page-header h1 { font-weight: 800; font-size: 3rem; margin: 0; }
-        .header-actions { display: flex; gap: 15px; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f2da;
+            color: #2F4F2F;
+            margin: 0;
+        }
 
-        .search-bar { display: flex; gap: 10px; background: #fff; padding: 10px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .search-bar input { border: none; padding: 10px 20px; width: 300px; outline: none; border-radius: 50px; }
-        .btn-action { padding: 12px 24px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
-        .btn-search { background: #2F4F2F; color: #C8AA6E; }
-        .btn-print { background: #C8AA6E; color: #fff; box-shadow: 0 4px 15px rgba(200, 170, 110, 0.3); }
-        .btn-print:hover { background: #b5985d; transform: translateY(-2px); }
+        .main-content {
+            margin-left: 280px;
+            padding: 50px 60px;
+            min-height: 100vh;
+            transition: 0.3s;
+        }
+
+        /* --- HEADER --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-weight: 800;
+            font-size: 3rem;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar input {
+            border: none;
+            padding: 10px 20px;
+            width: 300px;
+            outline: none;
+            border-radius: 50px;
+        }
+
+        .btn-action {
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-search {
+            background: #2F4F2F;
+            color: #C8AA6E;
+        }
+
+        .btn-print {
+            background: #C8AA6E;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(200, 170, 110, 0.3);
+        }
+
+        .btn-print:hover {
+            background: #b5985d;
+            transform: translateY(-2px);
+        }
 
         /* --- TABLE --- */
-        .log-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
-        .log-table th { text-align: left; padding: 15px 20px; color: #888; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
-        .log-table tr { background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border-radius: 12px; }
-        .log-table td { padding: 20px; font-size: 0.9rem; }
-        .log-table td:first-child { border-radius: 12px 0 0 12px; border-left: 4px solid #C8AA6E; }
-        .log-table td:last-child { border-radius: 0 12px 12px 0; }
+        .log-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
 
-        .badge { padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-        .badge-incoming { background: #e8f5e9; color: #2e7d32; }
-        .badge-outgoing { background: #fff3e0; color: #e65100; }
-        .badge-special { background: #f3e5f5; color: #7b1fa2; }
+        .log-table th {
+            text-align: left;
+            padding: 15px 20px;
+            color: #888;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
 
-        .sig-cell img { max-height: 40px; filter: contrast(1.2); }
-        .delete-btn { color: #ccc; transition: 0.3s; }
-        .delete-btn:hover { color: #e74c3c; transform: scale(1.2); }
+        .log-table tr {
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border-radius: 12px;
+        }
 
-        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 40px; }
-        .pagination a { padding: 10px 18px; background: #fff; border-radius: 8px; text-decoration: none; color: #2F4F2F; font-weight: 700; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .pagination a.active { background: #2F4F2F; color: #C8AA6E; }
+        .log-table td {
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        .log-table td:first-child {
+            border-radius: 12px 0 0 12px;
+            border-left: 4px solid #C8AA6E;
+        }
+
+        .log-table td:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .badge-incoming {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-outgoing {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-special {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .sig-cell img {
+            max-height: 40px;
+            filter: contrast(1.2);
+        }
+
+        .delete-btn {
+            color: #ccc;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            color: #e74c3c;
+            transform: scale(1.2);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .pagination a {
+            padding: 10px 18px;
+            background: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2F4F2F;
+            font-weight: 700;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .pagination a.active {
+            background: #2F4F2F;
+            color: #C8AA6E;
+        }
 
         /* --- PRINT STYLES --- */
         @media print {
-            body { background: #fff; color: #000; }
-            .main-content { margin-left: 0; padding: 0; }
-            nav, .header-actions, .search-bar, .pagination, .delete-btn, .sidebar, .no-print { display: none !important; }
-            .log-table { border-spacing: 0; border: 1px solid #eee; margin-top: 30px; }
-            .log-table tr { box-shadow: none; border-bottom: 1px solid #eee; }
-            .log-table td, .log-table th { border: 1px solid #eee; padding: 10px; border-radius: 0 !important; }
-            .print-header { display: block !important; text-align: center; margin-bottom: 40px; }
-            .sig-cell img { filter: none; }
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            /* HIDE SIDEBAR, TOGGLE, AND OTHER UI ELEMENTS */
+            .sidebar-container,
+            .mobile-nav-toggle,
+            nav,
+            .header-actions,
+            .search-bar,
+            .pagination,
+            .delete-btn,
+            .no-print {
+                display: none !important;
+            }
+
+            /* ENSURE MAIN CONTENT USES FULL WIDTH */
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+
+            .log-table {
+                border-spacing: 0;
+                border: 1px solid #eee;
+                margin-top: 30px;
+                width: 100%;
+            }
+
+            .log-table tr {
+                box-shadow: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .log-table td,
+            .log-table th {
+                border: 1px solid #eee;
+                padding: 10px;
+                border-radius: 0 !important;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 40px;
+            }
+
+            .sig-cell img {
+                filter: none;
+            }
         }
-        .print-header { display: none; }
+
+        .print-header {
+            display: none;
+        }
+
+        .mobile-nav-toggle {
+            display: none !important;
+        }
     </style>
 </head>
+
 <body>
     <?php include '../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <!-- Print Top Header -->
         <div class="print-header">
-            <h2 style="margin-bottom: 5px;">Shuttle Monitoring System</h2>
-            <p style="margin-top: 0; color: #555;">Detailed Trip Logs Report</p>
+            <img src="../assets/css/logo.png" alt="John Hay Hotels Logo" style="max-width: 200px; height: auto; margin-bottom: 15px;">
+            <h2 style="margin-bottom: 5px;">Shuttle Service Monitoring of Trips</h2>
+
             <hr style="border: 1px solid #eee; margin: 20px 0;">
         </div>
 
@@ -167,14 +364,14 @@ if (isset($_SESSION['message'])) {
                                 <strong><?php echo htmlspecialchars($row['guard_name']); ?></strong>
                             </td>
                             <td class="sig-cell">
-                                <?php if($row['guard_sig']): ?>
+                                <?php if ($row['guard_sig']): ?>
                                     <img src="../assets/signatures/<?php echo $row['guard_sig']; ?>" alt="Sig">
                                 <?php else: ?>
                                     <small style="color:#ccc; font-style:italic;">No signature</small>
                                 <?php endif; ?>
                             </td>
                             <td class="no-print" style="text-align: center;">
-                                <a href="?delete_entry=<?php echo $row['id']; ?>" class="delete-btn" onclick="return confirm('Delete this record permanently?')"><i class="fa-solid fa-trash-can"></i></a>
+                                <a href="?delete_entry=<?php echo $row['id']; ?>" class="delete-btn" onclick="confirmDelete(event, this.href)"><i class="fa-solid fa-trash-can"></i></a>
                             </td>
                         </tr>
                     <?php endwhile; ?>
@@ -194,5 +391,26 @@ if (isset($_SESSION['message'])) {
             </div>
         <?php endif; ?>
     </div>
+    
+
+    <script>
+        function confirmDelete(event, url) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Delete this record?',
+                text: "This action cannot be undone!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74c3c',
+                cancelButtonColor: '#2F4F2F',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        }
+    </script>
 </body>
+
 </html>
